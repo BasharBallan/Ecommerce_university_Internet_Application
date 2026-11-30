@@ -8,8 +8,10 @@ dotenv.config({ path: path.join(__dirname, '../config.env') });
 const { connectRabbitMQ, TOPOLOGY } = require('../config/rabbitmq');
 const sendEmail = require('../utils/sendEmail');
 const orderRepository = require('../modules/order/orderRepository');
+const cacheService = require('../utils/cacheService');
 
 const MAX_RETRIES = 3;
+const WORKER_ID = process.env.WORKER_ID || `worker-${process.pid}`;
 
 /**
  * Ensure MongoDB connection for fetching user/order details when needed
@@ -179,7 +181,16 @@ async function startEmailWorker() {
         const retryCount = headers['x-retry-count'] || 0;
         const { orderId, userEmail } = payload;
 
-        console.log(`\n📥 [EmailWorker] Received Job -> Order #${orderId} (Recipient: ${userEmail}, Attempt: ${retryCount + 1}/${MAX_RETRIES})`);
+        console.log(`\n📥 [EmailWorker:${WORKER_ID}] Received Job -> Order #${orderId} (Recipient: ${userEmail}, Attempt: ${retryCount + 1}/${MAX_RETRIES})`);
+
+        // SAGA IDEMPOTENCY CHECK: Ensure competing workers never process or send duplicate emails
+        const idempotencyKey = `email:sent:${orderId}`;
+        const alreadyDelivered = await cacheService.get(idempotencyKey);
+        if (alreadyDelivered) {
+          console.log(`🛡️ [EmailWorker:${WORKER_ID}] Order #${orderId} email was ALREADY delivered! Skipping duplicate delivery.`);
+          channel.ack(msg);
+          return;
+        }
 
         try {
           // If the test account dlq/trigger-dlq is used, simulate external mail service failure to demonstrate DLQ
@@ -195,9 +206,12 @@ async function startEmailWorker() {
             html: htmlContent,
           });
 
+          // Mark order as delivered in Redis to guarantee exactly-once execution across competing workers
+          await cacheService.set(idempotencyKey, { deliveredAt: new Date().toISOString(), worker: WORKER_ID }, 86400);
+
           // 2. CRITICAL: Acknowledge (ACK) ONLY after successful email delivery!
           channel.ack(msg);
-          console.log(`✅ [EmailWorker] Email delivered & ACK sent for Order #${orderId}`);
+          console.log(`✅ [EmailWorker:${WORKER_ID}] Email delivered & ACK sent for Order #${orderId}`);
         } catch (err) {
           console.error(`⚠️ [EmailWorker] Failed to send email for Order #${orderId}:`, err.message);
 

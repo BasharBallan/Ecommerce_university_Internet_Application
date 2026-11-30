@@ -1,17 +1,36 @@
 services:
-  # Backend API Service configuration
-  backend:
+  # ============================================================================
+  # NGINX LOAD BALANCER (Reverse Proxy with Least Connections & Failover)
+  # ============================================================================
+  nginx:
+    image: nginx:alpine
+    container_name: tic-nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./backend/uploads:/app/uploads:ro
+    depends_on:
+      - backend-1
+      - backend-2
+      - backend-3
+
+  # ============================================================================
+  # BACKEND INSTANCE 1 (Node.js API Replica 1)
+  # ============================================================================
+  backend-1:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: tic-backend
+    image: ecommerce_university_internet_application-backend:latest
+    container_name: tic-backend-1
     restart: unless-stopped
-    ports:
-      - "8000:8000"
     env_file:
       - ./backend/config.env
     environment:
       - NODE_ENV=development
+      - INSTANCE_ID=backend-1
       - REDIS_URL=redis://redis:6379
       - DB_URI=mongodb://mongo-db:27017/tic_db
       - MONGO_URI=mongodb://mongo-db:27017/tic_db
@@ -23,11 +42,8 @@ services:
       - PUSHER_HOST=soketi
       - PUSHER_PORT=6001
     volumes:
-      # 1. Bind mount local backend directory to /app for real-time code changes (Hot-Reload)
       - ./backend:/app
-      # 2. Prevent local node_modules from overwriting the container's node_modules
       - /app/node_modules
-      # 3. Persist uploaded files and logs outside the container lifecycle
       - ./backend/uploads:/app/uploads
       - ./backend/logs:/app/logs
     depends_on:
@@ -37,10 +53,156 @@ services:
       - rabbitmq
       - soketi
 
+  # ============================================================================
+  # BACKEND INSTANCE 2 (Node.js API Replica 2)
+  # ============================================================================
+  backend-2:
+    image: ecommerce_university_internet_application-backend:latest
+    container_name: tic-backend-2
+    restart: unless-stopped
+    env_file:
+      - ./backend/config.env
+    environment:
+      - NODE_ENV=development
+      - INSTANCE_ID=backend-2
+      - REDIS_URL=redis://redis:6379
+      - DB_URI=mongodb://mongo-db:27017/tic_db
+      - MONGO_URI=mongodb://mongo-db:27017/tic_db
+      - INVENTORY_GRPC_URL=inventory-service:50051
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq:5672
+      - PUSHER_APP_ID=app-id
+      - PUSHER_APP_KEY=app-key
+      - PUSHER_APP_SECRET=app-secret
+      - PUSHER_HOST=soketi
+      - PUSHER_PORT=6001
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+    depends_on:
+      - redis
+      - mongo-db
+      - inventory-service
+      - rabbitmq
+      - soketi
+
+  # ============================================================================
+  # BACKEND INSTANCE 3 (Node.js API Replica 3)
+  # ============================================================================
+  backend-3:
+    image: ecommerce_university_internet_application-backend:latest
+    container_name: tic-backend-3
+    restart: unless-stopped
+    env_file:
+      - ./backend/config.env
+    environment:
+      - NODE_ENV=development
+      - INSTANCE_ID=backend-3
+      - REDIS_URL=redis://redis:6379
+      - DB_URI=mongodb://mongo-db:27017/tic_db
+      - MONGO_URI=mongodb://mongo-db:27017/tic_db
+      - INVENTORY_GRPC_URL=inventory-service:50051
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq:5672
+      - PUSHER_APP_ID=app-id
+      - PUSHER_APP_KEY=app-key
+      - PUSHER_APP_SECRET=app-secret
+      - PUSHER_HOST=soketi
+      - PUSHER_PORT=6001
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+    depends_on:
+      - redis
+      - mongo-db
+      - inventory-service
+      - rabbitmq
+      - soketi
+
+  # ============================================================================
+  # DEDICATED EMAIL WORKERS (Competing Consumers on RabbitMQ order_email_queue)
+  # ============================================================================
+  email-worker-1:
+    image: ecommerce_university_internet_application-backend:latest
+    container_name: tic-email-worker-1
+    restart: unless-stopped
+    command: ["node", "workers/emailWorker.js"]
+    env_file:
+      - ./backend/config.env
+    environment:
+      - NODE_ENV=development
+      - WORKER_ID=worker-1
+      - REDIS_URL=redis://redis:6379
+      - DB_URI=mongodb://mongo-db:27017/tic_db
+      - MONGO_URI=mongodb://mongo-db:27017/tic_db
+      - INVENTORY_GRPC_URL=inventory-service:50051
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq:5672
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/logs:/app/logs
+    depends_on:
+      - rabbitmq
+      - mongo-db
+      - redis
+
+  email-worker-2:
+    image: ecommerce_university_internet_application-backend:latest
+    container_name: tic-email-worker-2
+    restart: unless-stopped
+    command: ["node", "workers/emailWorker.js"]
+    env_file:
+      - ./backend/config.env
+    environment:
+      - NODE_ENV=development
+      - WORKER_ID=worker-2
+      - REDIS_URL=redis://redis:6379
+      - DB_URI=mongodb://mongo-db:27017/tic_db
+      - MONGO_URI=mongodb://mongo-db:27017/tic_db
+      - INVENTORY_GRPC_URL=inventory-service:50051
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq:5672
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/logs:/app/logs
+    depends_on:
+      - rabbitmq
+      - mongo-db
+      - redis
+
+  email-worker-3:
+    image: ecommerce_university_internet_application-backend:latest
+    container_name: tic-email-worker-3
+    restart: unless-stopped
+    command: ["node", "workers/emailWorker.js"]
+    env_file:
+      - ./backend/config.env
+    environment:
+      - NODE_ENV=development
+      - WORKER_ID=worker-3
+      - REDIS_URL=redis://redis:6379
+      - DB_URI=mongodb://mongo-db:27017/tic_db
+      - MONGO_URI=mongodb://mongo-db:27017/tic_db
+      - INVENTORY_GRPC_URL=inventory-service:50051
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq:5672
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/logs:/app/logs
+    depends_on:
+      - rabbitmq
+      - mongo-db
+      - redis
+
+  # ============================================================================
+  # SHARED MICROSERVICES & DATABASES
+  # ============================================================================
   # Laravel gRPC Inventory Microservice
   inventory-service:
     build:
-      context: ../inventory-service
+      context: ./inventory-service
       dockerfile: Dockerfile
     container_name: tic-inventory
     restart: unless-stopped
@@ -116,7 +278,7 @@ services:
     restart: unless-stopped
     ports:
       - "5672:5672"     # AMQP Protocol
-      - "15672:15672"   # Management Web UI (guest / guest)
+      - "15672:15672"   # Management Web UI (admin / admin)
     environment:
       - RABBITMQ_DEFAULT_USER=admin
       - RABBITMQ_DEFAULT_PASS=admin
@@ -135,29 +297,6 @@ services:
       - SOKETI_DEFAULT_APP_ID=app-id
       - SOKETI_DEFAULT_APP_KEY=app-key
       - SOKETI_DEFAULT_APP_SECRET=app-secret
-
-  # Dedicated Asynchronous Background Worker for Order Email Processing & DLQ
-  email-worker:
-    image: ecommerce_university_internet_application-backend:latest
-    container_name: tic-email-worker
-    restart: unless-stopped
-    command: ["node", "workers/emailWorker.js"]
-    env_file:
-      - ./backend/config.env
-    environment:
-      - NODE_ENV=development
-      - REDIS_URL=redis://redis:6379
-      - DB_URI=mongodb://mongo-db:27017/tic_db
-      - MONGO_URI=mongodb://mongo-db:27017/tic_db
-      - INVENTORY_GRPC_URL=inventory-service:50051
-      - RABBITMQ_URL=amqp://admin:admin@rabbitmq:5672
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-      - ./backend/logs:/app/logs
-    depends_on:
-      - rabbitmq
-      - mongo-db
 
 volumes:
   redis-data:

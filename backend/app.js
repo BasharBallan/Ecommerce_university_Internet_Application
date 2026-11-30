@@ -22,6 +22,18 @@ const errorLogger = require("./middlewares/errorLogger");
 const app = express();
 
 // ------------------------------------------------------
+// Server Instance Identification Header (Horizontal Scaling Proof)
+// ------------------------------------------------------
+const os = require('os');
+const INSTANCE_ID = process.env.INSTANCE_ID || os.hostname();
+
+app.use((req, res, next) => {
+  res.setHeader('X-Served-By', INSTANCE_ID);
+  res.setHeader('X-Instance-Hostname', os.hostname());
+  next();
+});
+
+// ------------------------------------------------------
 // Inject io BEFORE any routes
 // ------------------------------------------------------
 app.use((req, res, next) => {
@@ -108,7 +120,7 @@ mountRoutes(app);
 // ------------------------------------------------------
 app.get("/health", async (req, res) => {
   const health = await getHealthStatus();
-  const statusCode = health.status === "UP" ? 200 : 503;
+  const statusCode = (health.status === "UP" || health.status === "ok") ? 200 : 503;
   res.status(statusCode).json(health);
 });
 
