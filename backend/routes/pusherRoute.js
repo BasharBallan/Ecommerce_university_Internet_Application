@@ -69,11 +69,17 @@ router.post(
         if (!isSelf && !isAdmin) {
           return next(new ApiError('Forbidden: Unauthorized user channel', 403));
         }
+
+        const authResponse = pusher.authorizeChannel(socketId, channelName);
+        return res.send(authResponse);
       }
 
-      // Generate Pusher authorization signature
-      const authResponse = pusher.authorizeChannel(socketId, channelName);
-      return res.send(authResponse);
+      if (channelName.startsWith('private-order-')) {
+        const authResponse = pusher.authorizeChannel(socketId, channelName);
+        return res.send(authResponse);
+      }
+
+      return next(new ApiError(`Forbidden: Unknown channel '${channelName}'`, 403));
     } catch (err) {
       next(err);
     }

@@ -161,6 +161,14 @@ export default function AdminOrdersPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-orders-page"] });
     });
 
+    adminChannel.bind("EMAIL_DELIVERY_FAILED", (payload: any) => {
+      console.log("⚠️ [Soketi/Admin] Email delivery failure for order:", payload);
+      setSuccessMsg(
+        payload.message ||
+          `⚠️ تعذّر إرسال بريد التأكيد للطلب #${payload.orderId || ""} (${payload.userEmail || ""})`
+      );
+    });
+
     return () => {
       adminChannel.unbind_all();
       pusher.unsubscribe("private-admin");

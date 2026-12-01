@@ -62,6 +62,7 @@ export default function MyOrdersPage() {
 
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [emailWarning, setEmailWarning] = useState<string | null>(null);
 
   const { data: orders = [], isLoading, isError, error, refetch } = useMyOrders();
 
@@ -91,6 +92,11 @@ export default function MyOrdersPage() {
     userChannel.bind("ORDER_CREATED", () => {
       console.log("⚡ [Soketi/MyOrders] Order created in real time");
       queryClient.invalidateQueries({ queryKey: ["myOrders"] });
+    });
+
+    userChannel.bind("EMAIL_DELIVERY_FAILED", (payload: any) => {
+      console.log("⚠️ [Soketi/MyOrders] Email delivery failure received:", payload);
+      setEmailWarning(payload.message || "⚠️ تعذّر إرسال بريد تأكيد الطلب إلى بريدك الإلكتروني؛ يرجى التحقق من عنوان البريد.");
     });
 
     return () => {
@@ -145,6 +151,13 @@ export default function MyOrdersPage() {
               Refresh
             </Button>
           </Stack>
+
+          {/* Real-time Email Delivery Failure Warning */}
+          {emailWarning && (
+            <Alert severity="warning" onClose={() => setEmailWarning(null)}>
+              {emailWarning}
+            </Alert>
+          )}
 
           {/* Loading State */}
           {isLoading && (

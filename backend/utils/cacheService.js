@@ -7,6 +7,7 @@
 
 const EventEmitter = require("events");
 const redis = require("../config/redis");
+const logger = require("./logger");
 
 class CacheService extends EventEmitter {
   // ------------------------------------------------------
@@ -34,6 +35,20 @@ class CacheService extends EventEmitter {
       return await redis.set(key, JSON.stringify(value), { ex: ttl });
     } catch (err) {
       console.error(`Cache SET Error for key [${key}]:`, err);
+    }
+  }
+
+  // ------------------------------------------------------
+  // @desc    Atomically set key ONLY if it does not exist (Redis SET ... NX EX)
+  // @return  {Promise<boolean>} - true if acquired, false if already exists
+  // ------------------------------------------------------
+  async setIfNotExists(key, value, ttl = 60) {
+    try {
+      const res = await redis.set(key, JSON.stringify(value), { ex: ttl, nx: true });
+      return res === "OK" || res === true;
+    } catch (err) {
+      console.error(`Cache SET NX Error for key [${key}]:`, err);
+      return false;
     }
   }
 
@@ -80,12 +95,12 @@ class CacheService extends EventEmitter {
             await redis.del(key);
             this.emit("invalidated", key);
           }
-          console.log(`🧹 [CacheService] Purged ${matchedKeys.length} key(s) matching [${pattern}]`);
+          logger.info('CacheService purged keys matching pattern', { pattern, count: matchedKeys.length });
         }
       }
       this.emit("invalidatedPattern", pattern);
     } catch (err) {
-      console.error(`Cache delByPattern Error for [${pattern}]:`, err);
+      logger.error('CacheService delByPattern error', { pattern, error: err.message });
     }
   }
 }

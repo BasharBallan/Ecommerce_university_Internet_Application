@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المتطلب السادس | المراقبة وتتبع الأعطال (20 سؤال كود + 12 سؤال نظري)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --blue-glow: rgba(37,99,235,0.15);
+  --teal: #0891b2;
+  --teal-glow: rgba(8,145,178,0.15);
+  --green: #059669;
+  --green-glow: rgba(5,150,105,0.12);
+  --amber: #d97706;
+  --amber-glow: rgba(217,119,6,0.12);
+  --red: #dc2626;
+  --red-glow: rgba(220,38,38,0.12);
+  --purple: #7c3aed;
+  --purple-glow: rgba(124,58,237,0.12);
+  --bg: #0a0f1e;
+  --bg-card: #0d1526;
+  --bg-card2: #111827;
+  --border: rgba(255,255,255,0.07);
+  --border-bright: rgba(255,255,255,0.14);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --code-bg: #060c18;
+  --radius: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── TOOLBAR ─── */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,15,30,0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.toolbar-logo {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--text);
+}
+.toolbar-logo span { color: #60a5fa; }
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.nav-tab.active {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+}
+
+.search-wrap {
+  position: relative;
+  min-width: 230px;
+}
+
+.search-wrap input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 8px 34px 8px 12px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.search-wrap input:focus {
+  border-color: rgba(37,99,235,0.6);
+  background: rgba(255,255,255,0.06);
+}
+
+.search-wrap span {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.toolbar-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+
+.btn-ghost {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(37,99,235,0.3);
+}
+.btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
+
+/* ─── HERO ─── */
+.hero {
+  position: relative;
+  padding: 64px 24px 52px;
+  text-align: center;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -120px; left: 50%;
+  transform: translateX(-50%);
+  width: 900px; height: 500px;
+  background: radial-gradient(ellipse at center, rgba(37,99,235,0.22) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(37,99,235,0.12);
+  border: 1px solid rgba(37,99,235,0.3);
+  color: #93c5fd;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  padding: 6px 18px;
+  border-radius: 50px;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  font-weight: 900;
+  line-height: 1.2;
+  background: linear-gradient(135deg, #ffffff 0%, #93c5fd 50%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px;
+}
+
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  max-width: 720px;
+  margin: 0 auto 30px;
+}
+
+.hero-badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-badge {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-bright);
+  padding: 7px 16px;
+  border-radius: 50px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ─── SLIDE MAP ─── */
+.slide-map {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto 48px;
+  padding: 0 24px;
+}
+
+.slide-map-title {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+}
+
+.slides-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37,99,235,0.3) transparent;
+}
+
+.slide-pill {
+  flex-shrink: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 16px;
+  text-align: center;
+  min-width: 112px;
+}
+
+.slide-pill.highlight {
+  border-color: rgba(37,99,235,0.45);
+  background: rgba(37,99,235,0.08);
+}
+
+.slide-pill .num {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.slide-pill .label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ─── CONTAINER ─── */
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── SECTION HEADERS ─── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 50px 0 24px;
+}
+
+.section-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.section-header h2 {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.section-header p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.slide-ref {
+  margin-right: auto;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ─── QUESTION CARDS ─── */
+.qcard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 18px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.qcard:hover {
+  border-color: var(--border-bright);
+  box-shadow: 0 0 36px rgba(37,99,235,0.08);
+}
+
+.qcard.blue { --accent: var(--blue); --glow: var(--blue-glow); }
+.qcard.teal { --accent: var(--teal); --glow: var(--teal-glow); }
+.qcard.green { --accent: var(--green); --glow: var(--green-glow); }
+.qcard.amber { --accent: var(--amber); --glow: var(--amber-glow); }
+.qcard.red { --accent: var(--red); --glow: var(--red-glow); }
+.qcard.purple { --accent: var(--purple); --glow: var(--purple-glow); }
+
+.qcard-header {
+  padding: 18px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.q-badge {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--glow);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.qcard-header h3 {
+  font-size: 1.03rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.qtag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--glow);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.toggle-icon {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.qcard.open .toggle-icon { transform: rotate(180deg); }
+
+.qcard-body {
+  display: none;
+  padding: 0 22px 22px;
+  border-top: 1px solid var(--border);
+}
+
+.qcard.open .qcard-body { display: block; }
+
+.file-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  margin: 16px 0 12px;
+  direction: ltr;
+}
+.file-path span { color: #60a5fa; }
+
+.code-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  margin: 10px 0 18px;
+}
+
+.code-topbar {
+  background: #060c18;
+  padding: 9px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.code-dots { display: flex; gap: 6px; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+
+.code-topbar .filename {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.77rem;
+  color: #64748b;
+  direction: ltr;
+}
+
+.copy-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-dim);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.12); color: var(--text); }
+.copy-btn.copied { background: rgba(5,150,105,0.2); color: #34d399; border-color: rgba(5,150,105,0.35); }
+
+pre {
+  background: var(--code-bg);
+  padding: 18px;
+  overflow-x: auto;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.83rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  direction: ltr;
+  text-align: left;
+}
+
+.kw { color: #818cf8; }
+.str { color: #86efac; }
+.cmt { color: #64748b; font-style: italic; }
+.fn { color: #67e8f9; }
+.num { color: #fda4af; }
+.prop { color: #fcd34d; }
+
+.exp-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-dim);
+  margin: 18px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exp-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.75;
+}
+
+.step-dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--glow);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+code {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.84em;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 5px;
+  padding: 1px 6px;
+  color: #93c5fd;
+  direction: ltr;
+  display: inline-block;
+}
+
+.analogy {
+  background: rgba(37,99,235,0.06);
+  border: 1px solid rgba(37,99,235,0.22);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 14px 0;
+  font-size: 0.91rem;
+  color: var(--text-muted);
+}
+
+.analogy strong { color: #93c5fd; }
+
+.analogy-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #60a5fa;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.interview-box {
+  background: rgba(5,150,105,0.07);
+  border: 1px solid rgba(5,150,105,0.25);
+  border-radius: 12px;
+  padding: 15px 18px;
+  margin-top: 14px;
+}
+
+.interview-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #34d399;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.interview-box p {
+  font-size: 0.92rem;
+  color: #a7f3d0;
+  line-height: 1.75;
+}
+
+.proof-box {
+  background: var(--bg-card2);
+  border: 1px solid var(--border-bright);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.proof-box h4 {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.proof-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.proof-stat {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.proof-stat .val {
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-family: 'Fira Code', monospace;
+  color: #60a5fa;
+  display: block;
+}
+
+.proof-stat .lbl {
+  font-size: 0.77rem;
+  color: var(--text-dim);
+  font-weight: 600;
+  margin-top: 4px;
+  display: block;
+}
+
+/* ─── THEORY GRID ─── */
+.theory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(490px, 1fr));
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.tcard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+
+.tcard:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+}
+
+.tcard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.tcard h3 {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.tcard .tq {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: #60a5fa;
+  margin-bottom: 10px;
+}
+
+.tcard p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+.tcard .t-analogy {
+  margin-top: 12px;
+  background: rgba(37,99,235,0.06);
+  border-right: 3px solid var(--blue);
+  padding: 10px 14px;
+  border-radius: 8px 0 0 8px;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.tcard .summary {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+  font-size: 0.87rem;
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 36px 24px;
+  margin-top: 50px;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.84rem;
+}
+
+@media print {
+  body { background: #fff !important; color: #0f172a !important; }
+  .toolbar, body::before, .hero::before { display: none !important; }
+  .qcard, .tcard { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; break-inside: avoid; }
+  .qcard-header h3, .tcard h3, .section-header h2 { color: #0f172a !important; }
+  .qcard-body { display: block !important; }
+  pre { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+  #codeSection, #theorySection { display: block !important; }
+}
+
+@media (max-width: 720px) {
+  .proof-row { grid-template-columns: 1fr; }
+  .theory-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="toolbar">
+  <div class="toolbar-left">
+    <div class="toolbar-logo">المتطلب<span>السادس</span> · Observability</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('code', this)">💻 أسئلة الكود (20)</button>
+      <button class="nav-tab" onclick="showTab('theory', this)">🧠 الأسئلة النظرية (12)</button>
+    </div>
+    <div class="search-wrap">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="ابحث عن سؤال، ملف، PromQL...">
+    </div>
+  </div>
+  <div class="toolbar-right">
+    <button class="btn btn-ghost" onclick="expandAll()">📖 فتح الكل</button>
+    <button class="btn btn-ghost" onclick="collapseAll()">📁 طي الكل</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ PDF</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-eyebrow">📌 جامعة دمشق · تطبيقات الإنترنت 2026 · المتطلب السادس حصراً</div>
+  <h1>المراقبة وتتبع الأعطال<br>Monitoring &amp; Observability</h1>
+  <p class="hero-sub">الهدف: معرفة ما يحدث داخل النظام، والعلم بالمشكلة قبل أن يخبرنا بها المستخدم. الدليل الشامل: 20 سؤالاً برمجياً بالكود الفعلي + 12 سؤالاً نظرياً مبسطاً لغير المبرمجين.</p>
+  <div class="hero-badges">
+    <span class="hero-badge">📊 Prometheus + prom-client</span>
+    <span class="hero-badge">📈 Grafana Unified Dashboard</span>
+    <span class="hero-badge">🚨 Firing Alerts (Queue / 5xx / Down)</span>
+    <span class="hero-badge">🧾 Structured JSON Logs</span>
+    <span class="hero-badge">🔗 Correlation ID (4 Services)</span>
+    <span class="hero-badge">🔒 Deep Log Redaction</span>
+  </div>
+</header>
+
+<div class="slide-map">
+  <div class="slide-map-title">خريطة شرائح المتطلب السادس (11 شريحة)</div>
+  <div class="slides-row">
+    <div class="slide-pill"><div class="num">SLIDE 1–3</div><div class="label">الهدف العام</div></div>
+    <div class="slide-pill highlight"><div class="num">SLIDE 4</div><div class="label">الأعمدة الثلاثة</div></div>
+    <div class="slide-pill highlight"><div class="num">SLIDE 5</div><div class="label">Prometheus + Grafana</div></div>
+    <div class="slide-pill highlight"><div class="num">SLIDE 6</div><div class="label">التنبيهات والحدود</div></div>
+    <div class="slide-pill highlight"><div class="num">SLIDE 7</div><div class="label">سجلات JSON</div></div>
+    <div class="slide-pill highlight"><div class="num">SLIDE 8</div><div class="label">Correlation ID</div></div>
+    <div class="slide-pill highlight"><div class="num">SLIDE 9</div><div class="label">حماية البيانات</div></div>
+    <div class="slide-pill highlight"><div class="num">SLIDE 10</div><div class="label">الإثباتات الثلاثة</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 11</div><div class="label">أسئلة؟</div></div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- TAB 1: 20 CODE QUESTIONS (MILESTONE 6 ONLY)                               -->
+<!-- ========================================================================= -->
+<div id="codeSection" class="container">
+
+  <!-- SECTION 1: METRICS & PROMETHEUS -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(37,99,235,0.12);">📊</div>
+    <div>
+      <h2>أولاً: المقاييس و Prometheus و Grafana</h2>
+      <p>جمع الأرقام من النسخ الثلاث و RabbitMQ وعرضها في لوحة واحدة — شرائح 4، 5</p>
+    </div>
+    <div class="slide-ref">SLIDES 4–5</div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="qcard blue open searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">1</div>
+      <h3>كيف أنشأنا مقاييس Prometheus في Node.js؟ ما هي المقاييس المعرّفة ولماذا اخترنا Counter و Histogram؟</h3>
+      <span class="qtag">prom-client · Registry</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/config/metrics.js</span> — الأسطر 1–33</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/config/metrics.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="kw">const</span> client = <span class="fn">require</span>(<span class="str">'prom-client'</span>);
+<span class="kw">const</span> os = <span class="fn">require</span>(<span class="str">'os'</span>);
+<span class="kw">const</span> INSTANCE_ID = process.env.INSTANCE_ID || os.<span class="fn">hostname</span>();
+
+<span class="kw">const</span> register = <span class="kw">new</span> client.<span class="fn">Registry</span>();
+register.<span class="fn">setDefaultLabels</span>({ <span class="prop">instance</span>: INSTANCE_ID, <span class="prop">service</span>: <span class="str">'ecommerce-backend'</span> });
+client.<span class="fn">collectDefaultMetrics</span>({ <span class="prop">register</span>, <span class="prop">prefix</span>: <span class="str">'ecommerce_'</span> });
+
+<span class="cmt">// 1. Counter: عداد تصاعدي لحساب عدد الطلبات لكل نسخة ولكل status_code (بما فيها 5xx)</span>
+<span class="kw">const</span> httpRequestsTotal = <span class="kw">new</span> client.<span class="fn">Counter</span>({
+  <span class="prop">name</span>: <span class="str">'http_requests_total'</span>,
+  <span class="prop">help</span>: <span class="str">'Total number of HTTP requests processed by this backend replica'</span>,
+  <span class="prop">labelNames</span>: [<span class="str">'method'</span>, <span class="str">'route'</span>, <span class="str">'status_code'</span>, <span class="str">'instance'</span>],
+  <span class="prop">registers</span>: [register],
+});
+
+<span class="cmt">// 2. Histogram: توزيع أزمنة الاستجابة ضمن سلال (Buckets) لحساب p95 بدقة</span>
+<span class="kw">const</span> httpRequestDurationSeconds = <span class="kw">new</span> client.<span class="fn">Histogram</span>({
+  <span class="prop">name</span>: <span class="str">'http_request_duration_seconds'</span>,
+  <span class="prop">help</span>: <span class="str">'Duration of HTTP requests in seconds'</span>,
+  <span class="prop">labelNames</span>: [<span class="str">'method'</span>, <span class="str">'route'</span>, <span class="str">'status_code'</span>, <span class="str">'instance'</span>],
+  <span class="prop">buckets</span>: [<span class="num">0.005</span>, <span class="num">0.01</span>, <span class="num">0.025</span>, <span class="num">0.05</span>, <span class="num">0.1</span>, <span class="num">0.25</span>, <span class="num">0.5</span>, <span class="num">1</span>, <span class="num">2.5</span>, <span class="num">5</span>],
+  <span class="prop">registers</span>: [register],
+});</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><code>register.setDefaultLabels({ instance: INSTANCE_ID })</code>: يُلصق هوية النسخة (<code>backend-1</code> / <code>2</code> / <code>3</code>) بكل مقياس لتُميز Grafana بين النسخ الثلاث.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>Counter (http_requests_total)</code>: عداد يزيد فقط مع كل طلب، وموسوم بـ <code>status_code</code> و <code>instance</code> لنحسب منه معدل الطلبات لكل نسخة ومعدل أخطاء الخادم <code>5xx</code>.</div></div>
+        <div class="step"><div class="step-dot">3</div><div><code>Histogram (http_request_duration_seconds)</code>: يضع زمن كل طلب في سلال زمنية (<code>5ms</code> حتى <code>5s</code>)، وهذا بالذات هو ما يسمح لـ Prometheus بحساب <strong>p95</strong> بدلاً من المتوسط المضلل.</div></div>
+      </div>
+      <div class="analogy">
+        <div class="analogy-label">🏥 تشبيه من الحياة</div>
+        تخيل عيادة: الـ <code>Counter</code> هو عداد عدد المرضى الذين دخلوا اليوم، أما الـ <code>Histogram</code> فهو جدول يفرز كم مريضاً انتظر أقل من 5 دقائق، وكم انتظر حتى 15 دقيقة، لنعرف أسوأ وقت انتظار عاشه 95% من المرضى (p95).
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"أنشأنا Registry مخصصاً عبر <code>prom-client</code> في <code>backend/config/metrics.js</code> يضم Counter لعد الطلبات والأخطاء لكل <code>instance</code> و Histogram بسلال زمنية لحساب الـ p95 في Grafana."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="qcard blue searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">2</div>
+      <h3>كيف يسجّل الـ Middleware زمن كل طلب بدقة ولا يعدّ طلبات سحب `/metrics` نفسها؟</h3>
+      <span class="qtag">metricsMiddleware</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/config/metrics.js</span> — الأسطر 38–64</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/config/metrics.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="kw">const</span> metricsMiddleware = (<span class="prop">req</span>, <span class="prop">res</span>, <span class="prop">next</span>) => {
+  <span class="kw">if</span> (req.path === <span class="str">'/metrics'</span>) {
+    <span class="kw">return</span> <span class="fn">next</span>(); <span class="cmt">// تجاهل طلبات سحب Prometheus كل 5 ثوانٍ كي لا تشوّه أرقام المستخدمين</span>
+  }
+
+  <span class="kw">const</span> endTimer = httpRequestDurationSeconds.<span class="fn">startTimer</span>();
+
+  res.<span class="fn">on</span>(<span class="str">'finish'</span>, () => {
+    <span class="kw">const</span> route =
+      req.route && req.route.path
+        ? <span class="str">`<span class="prop">${req.baseUrl || ''}</span><span class="prop">${req.route.path}</span>`</span>
+        : req.path || <span class="str">'unknown'</span>;
+
+    <span class="kw">const</span> labels = { <span class="prop">method</span>: req.method, <span class="prop">route</span>, <span class="prop">status_code</span>: <span class="fn">String</span>(res.statusCode), <span class="prop">instance</span>: INSTANCE_ID };
+    httpRequestsTotal.<span class="fn">inc</span>(labels);
+    <span class="fn">endTimer</span>(labels);
+  });
+
+  <span class="fn">next</span>();
+};</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><code>if (req.path === '/metrics') return next();</code>: بما أن Prometheus يزور `/metrics` كل 5 ثوانٍ، عدم استثنائه سيجعل الرسوم البيانية تعرض حركة Prometheus الوهمية بدل طلبات الزبائن الحقيقية.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>startTimer()</code> + حدث <code>res.on('finish')</code>: يبدأ المؤقت عند دخول الطلب، ولا يوقف الساعة ويحفظ القياس إلا لحظة إرسال آخر بايت من الرد، ليُقاس الزمن الفعلي الكامل بالنانوثانية.</div></div>
+        <div class="step"><div class="step-dot">3</div><div><code>req.route.path</code>: يجمّع المسارات الديناميكية مثل <code>/api/v1/products/:id</code> تحت اسم واحد بدلاً من إنشاء ألف مقياس لكل ID منتج.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"نبدأ مؤقت Histogram مع بداية الطلب ونُسجّل القيمة داخل حدث <code>res.on('finish')</code> مع استثناء <code>/metrics</code> تماماً من العد للحفاظ على دقة إحصائيات المستخدمين."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="qcard teal searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">3</div>
+      <h3>أين نُعرّض مسار `/metrics` في Express؟ ولماذا ركّبناه خارج Rate Limiter وداخل ترتيب معيّن؟</h3>
+      <span class="qtag">GET /metrics</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/app.js</span> — الأسطر 82–135</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/app.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// الترتيب المعماري للطبقات عند دخول الطلب:</span>
+app.<span class="fn">use</span>(correlationId);      <span class="cmt">// 1) توليد المعرّف أولاً قبل أي سجل أو معالجة</span>
+app.<span class="fn">use</span>(metricsMiddleware);  <span class="cmt">// 2) بدء حساب الزمن والعداد قبل الراوتات</span>
+app.<span class="fn">use</span>(requestLogger);      <span class="cmt">// 3) تسجيل كل طلب بصيغة JSON</span>
+...
+<span class="cmt">// مسار سحب المقاييس لصالح Prometheus (لا يمر عبر rateLimit الخاص بـ /api)</span>
+app.<span class="fn">get</span>(<span class="str">"/metrics"</span>, <span class="kw">async</span> (<span class="prop">req</span>, <span class="prop">res</span>) => {
+  res.<span class="fn">setHeader</span>(<span class="str">"Content-Type"</span>, register.contentType);
+  res.<span class="fn">end</span>(<span class="kw">await</span> register.<span class="fn">metrics</span>());
+});</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>وجود <code>metricsMiddleware</code> في الأعلى يضمن قياس حتى الطلبات التي تفشل مبكراً أو تُرفض بـ 401/404/429.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>مسار <code>/metrics</code> يرد بصيغة Prometheus النصية القياسية (<code>register.contentType</code>) ولا يمر بـ `/api` rate limiter حتى لا يُحظر Prometheus أثناء المراقبة المستمرة.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"نضع <code>correlationId</code> ثم <code>metricsMiddleware</code> ثم <code>requestLogger</code> في مقدمة <code>app.js</code> ليُقاس ويُوثّق كل طلب من اللحظة الأولى، ونعرض <code>/metrics</code> قبل معالج 404 ليُسحب مباشرة من Prometheus."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="qcard teal searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">4</div>
+      <h3>كيف يسحب Prometheus الأرقام من النسخ الثلاث (وليس من خلف Nginx عشوائياً) ومن RabbitMQ؟</h3>
+      <span class="qtag">prometheus.yml · Scrape</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>monitoring/prometheus/prometheus.yml</span> — الأسطر 1–24</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">monitoring/prometheus/prometheus.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="prop">global</span>:
+  <span class="prop">scrape_interval</span>: <span class="num">5s</span>      <span class="cmt"># سحب الأرقام كل 5 ثوانٍ لرؤية فورية للضغط والأعطال</span>
+  <span class="prop">evaluation_interval</span>: <span class="num">5s</span>  <span class="cmt"># فحص قواعد التنبيه كل 5 ثوانٍ</span>
+
+<span class="prop">rule_files</span>:
+  - <span class="str">/etc/prometheus/alert_rules.yml</span>
+
+<span class="prop">scrape_configs</span>:
+  - <span class="prop">job_name</span>: <span class="str">'ecommerce-backend'</span>
+    <span class="prop">metrics_path</span>: <span class="str">/metrics</span>
+    <span class="prop">static_configs</span>:
+      - <span class="prop">targets</span>: [<span class="str">'tic-backend-1:8000'</span>, <span class="str">'tic-backend-2:8000'</span>, <span class="str">'tic-backend-3:8000'</span>]
+
+  - <span class="prop">job_name</span>: <span class="str">'rabbitmq'</span>
+    <span class="prop">metrics_path</span>: <span class="str">/metrics</span>
+    <span class="prop">static_configs</span>:
+      - <span class="prop">targets</span>: [<span class="str">'tic-rabbitmq:15692'</span>]</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><strong>لماذا يستهدف Prometheus كل حاوية مباشرة ولا يستهدف Nginx؟</strong> لو سحب عبر Nginx، سيصيب نسخة عشوائية في كل مرة ولن يعرف هل توقفت <code>tic-backend-2</code> أم لا. الاستهداف المباشر على الشبكة الداخلية لـ Docker يمنحه قياسات كل نسخة بدقة ويولد مقياس الصحة <code>up == 1 / 0</code> لكل حاوية.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>scrape_interval: 5s</code>: يمنح استجابة سريعة جداً أثناء العروض العملية عند إرسال 500 طلب أو إيقاف حاوية.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"يتصل Prometheus مباشرة بالأسماء الداخلية للنسخ الثلاث (<code>tic-backend-1..3:8000</code>) وبـ RabbitMQ (<code>:15692</code>) داخل شبكة Docker، مما يسمح بقياس كل نسخة منفردة واكتشاف سقوط أي منها فوراً."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="qcard purple searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">5</div>
+      <h3>كيف استخرجنا مقاييس RabbitMQ (حجم الطابور) دون كتابة كود يدوي إضافي؟</h3>
+      <span class="qtag">rabbitmq_prometheus</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>monitoring/rabbitmq/enabled_plugins</span> &amp; <span>docker-compose.yml</span> — الأسطر 293–307</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">enabled_plugins &amp; docker-compose.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt"># ملف monitoring/rabbitmq/enabled_plugins:</span>
+[rabbitmq_management,rabbitmq_prometheus].
+
+<span class="cmt"># ربطه داخل docker-compose.yml:</span>
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - <span class="str">"5672:5672"</span>     <span class="cmt"># AMQP</span>
+      - <span class="str">"15672:15672"</span>   <span class="cmt"># Management UI</span>
+      - <span class="str">"15692:15692"</span>   <span class="cmt"># Prometheus Metrics Plugin</span>
+    volumes:
+      - ./monitoring/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>إضافة <code>rabbitmq_prometheus</code> الرسمي تفتح نقطة <code>:15692/metrics</code> التي تُصدر تلقائياً مقاييس جاهزة مثل <code>rabbitmq_queue_messages</code> و<code>rabbitmq_queue_messages_ready</code>.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>ربط الملف بوضع <code>:ro</code> (Read-Only) يضمن تفعيل الإضافة تلقائياً في كل مرة يُعاد تشغيل الحاوية.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"فعّلنا إضافة <code>rabbitmq_prometheus</code> المدمجة رسمياً في RabbitMQ عبر ملف <code>enabled_plugins</code> وربطنا المنفذ <code>15692</code> بـ Prometheus لنراقب حجم طابور الإيميلات ومعدل المعالجة لحظياً."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="qcard blue searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">6</div>
+      <h3>ما هي استعلامات PromQL الأربعة داخل لوحة Grafana؟ ولماذا نستخدم <code>p95</code> وليس المتوسط؟</h3>
+      <span class="qtag">PromQL · Grafana</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>monitoring/grafana/provisioning/dashboards/ecommerce-observability.json</span></div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">PromQL Queries (Slide 5)</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// 1) عدد الطلبات في الثانية لكل نسخة (هل التوزيع متوازن؟)</span>
+<span class="fn">sum by</span> (instance) (<span class="fn">rate</span>(http_requests_total[<span class="num">1m</span>]))
+
+<span class="cmt">// 2) زمن الاستجابة p95 (أبطأ 5% من الطلبات - وليس المتوسط)</span>
+<span class="fn">histogram_quantile</span>(<span class="num">0.95</span>, <span class="fn">sum</span>(<span class="fn">rate</span>(http_request_duration_seconds_bucket[<span class="num">1m</span>])) <span class="fn">by</span> (le))
+
+<span class="cmt">// 3) أخطاء الخادم 5xx في الثانية لكل نسخة</span>
+<span class="fn">sum by</span> (instance) (<span class="fn">rate</span>(http_requests_total{<span class="prop">status_code</span>=~<span class="str">"5.."</span>}[<span class="num">1m</span>]))
+
+<span class="cmt">// 4) حجم طابور RabbitMQ (هل يلحق العمال بالرسائل؟)</span>
+<span class="fn">sum by</span> (queue) (rabbitmq_queue_messages)</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><strong>لماذا p95 وليس المتوسط (Average)؟</strong> إذا كان لديك 95 طلباً سريعاً بـ 10ms و5 طلبات كارثية بـ 4000ms، فالمتوسط يبدو جميلاً (~200ms) ويخفي معاناة 5% من الزبائن! بينما <strong>p95</strong> يكشف لك القيمة الحقيقية التي تعبّر عن أسوأ تجربة يراها 95% من المستخدمين.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>status_code=~"5.."</code>: تعبير نمطي (Regex) يصطاد فقط أخطاء الخادم (500/502/503/504)، ويفصلها عن أخطاء المستخدم (400/401/404) التي لا تعني عطلاً في السيرفر.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"لوحة Grafana الموحدة تجيب عن 4 أسئلة رئيسية من الشريحة 5 عبر PromQL، واخترنا <code>histogram_quantile(0.95, ...)</code> لأن المتوسط يخفي القيم المتطرفة والبطء الفعلي الذي يختبره المستخدمون."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="qcard teal searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">7</div>
+      <h3>كيف جعلنا Grafana يعمل فوراً بلوحة جاهزة وبدون إعداد يدوي عند التشغيل (Infrastructure as Code)؟</h3>
+      <span class="qtag">Grafana Provisioning</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>monitoring/grafana/provisioning/datasources/datasource.yml</span> &amp; <span>docker-compose.yml</span></div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">datasource.yml &amp; docker-compose.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt"># datasource.yml: ربط Prometheus تلقائياً</span>
+<span class="prop">datasources</span>:
+  - <span class="prop">name</span>: Prometheus
+    <span class="prop">type</span>: prometheus
+    <span class="prop">uid</span>: prometheus
+    <span class="prop">url</span>: <span class="str">http://prometheus:9090</span>
+    <span class="prop">isDefault</span>: <span class="kw">true</span>
+
+<span class="cmt"># في docker-compose.yml: تفعيل الوصول السريع وربط مجلد التهيئة</span>
+  grafana:
+    image: grafana/grafana:latest
+    ports: [<span class="str">"3000:3000"</span>]
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=<span class="kw">true</span>
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><strong>Provisioning (التزويد التلقائي):</strong> بمجرد إقلاع Grafana يقرأ <code>datasource.yml</code> ثم <code>dashboard.yml</code> ويحمّل لوحة <code>ecommerce-observability.json</code> برمجياً دون الحاجة لإنشائها يدوياً بعد كل <code>docker compose down -v</code>.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"اعتمدنا مبدأ Infrastructure as Code بتزويد مصدر البيانات ولوحة المراقبة بصيغة YAML وJSON داخل مجلد <code>provisioning</code>، بحيث يعمل كل شيء تلقائياً فور تشغيل الحاويات."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: ALERTS -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(220,38,38,0.12);">🚨</div>
+    <div>
+      <h2>ثانياً: التنبيهات وتحديد الحدود (Alerts)</h2>
+      <p>انطلاق الإنذار قبل شكوى المستخدم وتجنب Alert Fatigue — شريحة 6</p>
+    </div>
+    <div class="slide-ref">SLIDE 6</div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="qcard red searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">8</div>
+      <h3>كيف تم تعريف تنبيه توقف أي نسخة خادم (<code>BackendInstanceDown</code>) ولماذا وضعنا مدة <code>for: 10s</code>؟</h3>
+      <span class="qtag">alert_rules.yml · up == 0</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>monitoring/prometheus/alert_rules.yml</span> — الأسطر 4–11</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">monitoring/prometheus/alert_rules.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre>- <span class="prop">alert</span>: BackendInstanceDown
+  <span class="prop">expr</span>: <span class="fn">up</span>{<span class="prop">job</span>=<span class="str">"ecommerce-backend"</span>} == <span class="num">0</span>
+  <span class="prop">for</span>: <span class="num">10s</span>
+  <span class="prop">labels</span>:
+    <span class="prop">severity</span>: critical
+  <span class="prop">annotations</span>:
+    <span class="prop">summary</span>: <span class="str">"Backend replica {{ $labels.instance }} is DOWN"</span>
+    <span class="prop">description</span>: <span class="str">"Instance {{ $labels.instance }} failed Prometheus health scrape for more than 10 seconds."</span></pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><code>up == 0</code>: مقياس تلقائي يولّده Prometheus في كل سحبة؛ يساوي 1 إذا استجاب الهدف، و0 إذا فشل الاتصال.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>for: 10s</code> (تبريراً لشريحة 6): لا نطلق التنبيه عند أول ومضة شبكة أو Restart سريع يستغرق 3 ثوانٍ؛ بل ننتظر سحبتين متتاليتين فاشلتين (10 ثوانٍ) ليتحول من <code>pending</code> إلى <code>firing</code>، مما يمنع الإزعاج الكاذب (Alert Fatigue).</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"اخترنا مهلة <code>for: 10s</code> فوق سحبة كل 5 ثوانٍ، ما يعني فشل محاولتين متتاليتين على الأقل قبل انطلاق الإنذار، لنضمن أنه عطل حقيقي وليس إعادة تشغيل عابرة."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="qcard red searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">9</div>
+      <h3>كيف تم حساب تنبيه ارتفاع أخطاء الخادم (<code>HighHttpErrorRate &gt; 5%</code>) وما وظيفة <code>clamp_min</code>؟</h3>
+      <span class="qtag">5xx Ratio · PromQL</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>monitoring/prometheus/alert_rules.yml</span> — الأسطر 13–25</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">monitoring/prometheus/alert_rules.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre>- <span class="prop">alert</span>: HighHttpErrorRate
+  <span class="prop">expr</span>: |
+    (
+      <span class="fn">sum</span>(<span class="fn">rate</span>(http_requests_total{<span class="prop">status_code</span>=~<span class="str">"5.."</span>}[<span class="num">1m</span>]))
+      /
+      <span class="fn">clamp_min</span>(<span class="fn">sum</span>(<span class="fn">rate</span>(http_requests_total[<span class="num">1m</span>])), <span class="num">0.001</span>)
+    ) &gt; <span class="num">0.05</span>
+  <span class="prop">for</span>: <span class="num">15s</span>
+  <span class="prop">labels</span>:
+    <span class="prop">severity</span>: warning</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><strong>لماذا النسبة المئوية 5% وليس عدد الأخطاء المطلق؟</strong> خطأ واحد عندما يكون لديك 2000 طلب لا يعني انهياراً، أما أن تتجاوز أخطاء الخادم 5% من إجمالي الطلبات لمدة 15 ثانية فهذا خلل حقيقي يستدعي التدخل.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>clamp_min(..., 0.001)</code>: تحمي المعادلة من القسمة على صفر (Division by Zero / NaN) في أوقات الهدوء التام عندما لا تصل أي طلبات.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"قِسنا نسبة أخطاء <code>5xx</code> إلى مجمل الطلبات خلال دقيقة مع حد 5% لمدة 15 ثانية، واستخدمنا <code>clamp_min</code> لمنع القسمة على صفر عند انعدام الحركة."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="qcard amber searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">10</div>
+      <h3>كيف نراقب تراكم الرسائل في RabbitMQ (<code>RabbitMQQueueBacklog</code>) وما تبرير حد الـ 20 رسالة؟</h3>
+      <span class="qtag">Queue Backlog Alert</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>monitoring/prometheus/alert_rules.yml</span> — الأسطر 27–34</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">monitoring/prometheus/alert_rules.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre>- <span class="prop">alert</span>: RabbitMQQueueBacklog
+  <span class="prop">expr</span>: <span class="fn">sum</span>(rabbitmq_queue_messages_ready{<span class="prop">queue</span>=<span class="str">"order_email_queue"</span>}) &gt; <span class="num">20</span>
+  <span class="prop">for</span>: <span class="num">30s</span>
+  <span class="prop">labels</span>:
+    <span class="prop">severity</span>: warning
+  <span class="prop">annotations</span>:
+    <span class="prop">summary</span>: <span class="str">"RabbitMQ queue backlog growing"</span></pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات وتبرير الحد (شريحة 6)</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>لدينا 3 عمّال (<code>email-worker-1..3</code>). إذا حدثت ذروة شراء فجائية لـ 10 أو 15 طلباً، يُنهيها العمّال الثلاثة خلال ثوانٍ معدودة؛ لذلك حد الـ 20 رسالة مع مهلة 30 ثانية لا يرن عند الذروات الطبيعية.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>إذا استمر الطابور فوق 20 رسالة جاهزة لمدة 30 ثانية كاملة، فهذا يعني أن العمال الثلاثة متوقفون أو أن خادم البريد بطيء/معطل وتحتاج المنصة لتوسيع عدد العمال.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"حد <code>&gt; 20</code> رسالة لمدة <code>30s</code> يفرق بين دفعة طلبات طبيعية يعالجها العمال الثلاثة بسرعة وبين اختناق أو تعطل فعلي في العمال."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: JSON LOGS -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(8,145,178,0.12);">🧾</div>
+    <div>
+      <h2>ثالثاً: السجلات المهيكلة بصيغة JSON (Structured Logs)</h2>
+      <p>تحويل السجل من نص يصعب البحث فيه إلى كائنات JSON — شريحة 7</p>
+    </div>
+    <div class="slide-ref">SLIDE 7</div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="qcard teal searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">11</div>
+      <h3>كيف حوّلنا سجلات Winston إلى صيغة JSON موحدة تحوي الحقول المطلوبة في الشريحة 7؟</h3>
+      <span class="qtag">Winston · JSON Format</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/utils/logger.js</span> — الأسطر 79–106</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/utils/logger.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="kw">const</span> jsonLogFormat = format.<span class="fn">combine</span>(
+  format.<span class="fn">timestamp</span>({ <span class="prop">format</span>: <span class="str">'YYYY-MM-DDTHH:mm:ss.SSSZ'</span> }),
+  format.<span class="fn">printf</span>(({ <span class="prop">timestamp</span>, <span class="prop">level</span>, <span class="prop">message</span>, <span class="prop">meta</span>, ...rest }) => {
+    <span class="kw">const</span> activeCorrelationId =
+      rest.correlation_id ||
+      (meta && (meta.correlationId || meta.correlation_id)) ||
+      correlationMiddleware.<span class="fn">getCorrelationId</span>();
+
+    <span class="kw">const</span> logEntry = {
+      timestamp,
+      level,
+      <span class="prop">service</span>: <span class="str">'ecommerce-backend'</span>,
+      <span class="prop">instance</span>: SERVICE_INSTANCE,
+      ...(activeCorrelationId ? { <span class="prop">correlation_id</span>: activeCorrelationId } : {}),
+      <span class="prop">message</span>: <span class="fn">maskSensitive</span>(message),
+      ...<span class="fn">maskSensitive</span>(rest),
+      ...(meta ? { <span class="prop">meta</span>: <span class="fn">maskSensitive</span>(meta) } : {}),
+    };
+
+    <span class="kw">return</span> JSON.<span class="fn">stringify</span>(logEntry);
+  })
+);</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>يُطبق نفس <code>jsonLogFormat</code> على كلٍ من <strong>Console (`docker logs`)</strong> وملفات التدوير اليومي (<code>DailyRotateFile</code>).</div></div>
+        <div class="step"><div class="step-dot">2</div><div>يحقن تلقائياً <code>service</code> و<code>instance</code> و<code>correlation_id</code>، مما يطابق مثال الشريحة 7 تماماً ويمكّننا من البحث بـ <code>level</code> أو <code>order_id</code> أو <code>correlation_id</code>.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"صممنا منسّق JSON موحداً في <code>logger.js</code> يخرج كسطر JSON واحد يحقن تلقائياً <code>timestamp</code> و<code>instance</code> و<code>correlation_id</code> لكل سجل في الكونسول والملفات."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="qcard blue searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">12</div>
+      <h3>كيف سجلنا طلبات HTTP والأخطاء بصيغة JSON؟ وكيف منعنا تعارض ملفات السجلات أو أخطاء <code>EACCES</code> بين النسخ؟</h3>
+      <span class="qtag">requestLogger · Per-Instance</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/middlewares/requestLogger.js</span> &amp; <span>backend/utils/logger.js</span> (108–155)</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">requestLogger.js &amp; logger.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// في requestLogger.js: مستوى اللوغ يتبع كود الحالة تلقائياً</span>
+<span class="kw">const</span> level = res.statusCode >= <span class="num">500</span> ? <span class="str">'error'</span> : res.statusCode >= <span class="num">400</span> ? <span class="str">'warn'</span> : <span class="str">'info'</span>;
+logger.<span class="fn">log</span>(level, <span class="str">'HTTP Request'</span>, {
+  <span class="prop">correlation_id</span>: req.correlationId,
+  <span class="prop">method</span>: req.method, <span class="prop">url</span>: req.originalUrl, <span class="prop">status</span>: res.statusCode,
+  <span class="prop">duration_ms</span>: durationMs, <span class="prop">user_id</span>: req.user?._id?.<span class="fn">toString</span>(), <span class="prop">ip</span>: req.ip,
+});
+
+<span class="cmt">// في logger.js: كل نسخة تكتب بملفها المستقل وتتحقق من الصلاحية قبل الكتابة</span>
+filename: <span class="str">`<span class="prop">${logDir}</span>/<span class="prop">${SERVICE_INSTANCE}</span>-app-%DATE%.log`</span></pre>
+      </div>
+      <div class="exp-title">🔍 شرح المشكلة الخفية التي عالجناها</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>أولاً: عطّلنا <code>morgan('dev')</code> النصي في [app.js](file:///c:/Users/Bashar/Desktop/Ecommerce%20project/Ecommerce_university_Internet_Application/backend/app.js#L92) كي تبقى مخرجات Docker بصيغة JSON نقية 100%.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>ثانياً: ربطنا اسم الملف بـ <code>${SERVICE_INSTANCE}</code> مع اختبار صلاحية الكتابة (<code>.write-probe</code>) والتحول الآمن لمجلد <code>/tmp/ecommerce-logs</code> عند تعذر الكتابة على الـ Bind Mount في ويندوز، لمنع توقف العمال بخطأ <code>EACCES</code>.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"كل طلب يسجل بصيغة JSON في <code>requestLogger.js</code> مع تفادي تعارض الملفات بين النسخ عبر إضافة معرّف النسخة <code>SERVICE_INSTANCE</code> لاسم ملف السجل والتحقق المسبق من صلاحيات الكتابة."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="qcard teal searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">13</div>
+      <h3>كيف حوّلنا سجلات خدمة المستودع (Laravel + RoadRunner) إلى JSON في الملف وفي مخرجات Docker؟</h3>
+      <span class="qtag">Monolog JsonFormatter</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>inventory-service/config/logging.php</span> &amp; <span>inventory-service/.env</span></div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">inventory-service/config/logging.php</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// استخدام Monolog JsonFormatter للقناة الملفية وقناة stderr معاً:</span>
+<span class="str">'single'</span> =&gt; [
+    <span class="str">'driver'</span> =&gt; <span class="str">'single'</span>,
+    <span class="str">'path'</span> =&gt; <span class="fn">storage_path</span>(<span class="str">'logs/laravel.log'</span>),
+    <span class="str">'formatter'</span> =&gt; Monolog\Formatter\JsonFormatter::<span class="kw">class</span>,
+],
+<span class="str">'stderr'</span> =&gt; [
+    <span class="str">'driver'</span> =&gt; <span class="str">'monolog'</span>,
+    <span class="str">'handler_with'</span> =&gt; [<span class="str">'stream'</span> =&gt; <span class="str">'php://stderr'</span>],
+    <span class="str">'formatter'</span> =&gt; <span class="fn">env</span>(<span class="str">'LOG_STDERR_FORMATTER'</span>, Monolog\Formatter\JsonFormatter::<span class="kw">class</span>),
+]</pre>
+      </div>
+      <div class="exp-title">🔍 لماذا <code>stderr</code> تحديداً وليس <code>stdout</code> في RoadRunner gRPC؟</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>في [inventory-service/.rr.yaml](file:///c:/Users/Bashar/Desktop/Ecommerce%20project/Ecommerce_university_Internet_Application/inventory-service/.rr.yaml)، يتواصل RoadRunner مع عامل PHP عبر أنابيب <code>stdout/stdin</code> (<code>relay: "pipes"</code>).</div></div>
+        <div class="step"><div class="step-dot">2</div><div>إرسال السجلات إلى <code>stderr</code> مع <code>JsonFormatter</code> (وتعيين <code>LOG_STACK=single,stderr</code> في <code>.env</code>) يحفظها كـ JSON في <code>laravel.log</code> ويُظهرها في <code>docker logs tic-inventory</code> دون إفساد اتصال gRPC.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"فعّلنا <code>Monolog\Formatter\JsonFormatter</code> على قناتي <code>single</code> و<code>stderr</code> لأن RoadRunner يستخدم stdout كقناة IPC لـ gRPC، فصار بإمكاننا البحث عن <code>correlation_id</code> بصيغة JSON داخل Laravel أيضاً."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: CORRELATION ID -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(124,58,237,0.12);">🔗</div>
+    <div>
+      <h2>رابعاً: تتبع الطلب الواحد عبر الخدمات (Correlation ID)</h2>
+      <p>من Nginx → التطبيق → gRPC المستودع → RabbitMQ → العامل — شريحة 8</p>
+    </div>
+    <div class="slide-ref">SLIDE 8</div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="qcard purple searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">14</div>
+      <h3>أين يولد <code>Correlation ID</code>؟ وكيف يقرأه <code>Logger</code> وباقي الدوال تلقائياً عبر <code>AsyncLocalStorage</code>؟</h3>
+      <span class="qtag">Nginx map · AsyncLocalStorage</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>nginx/nginx.conf</span> (14–19) &amp; <span>backend/middlewares/correlationId.js</span> (1–31)</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">nginx.conf &amp; backend/middlewares/correlationId.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt"># 1) في Nginx: إن جاء الهيدر نمرّره، وإن لم يأتِ نولّد $request_id</span>
+map $http_x_correlation_id $corr_id {
+    default $http_x_correlation_id;
+    ""      $request_id;
+}
+proxy_set_header X-Correlation-ID $corr_id;
+
+<span class="cmt">// 2) في Express: حفظ المعرّف داخل AsyncLocalStorage الخاصة بـ Node.js</span>
+<span class="kw">const</span> { AsyncLocalStorage } = <span class="fn">require</span>(<span class="str">'async_hooks'</span>);
+<span class="kw">const</span> correlationStorage = <span class="kw">new</span> <span class="fn">AsyncLocalStorage</span>();
+
+<span class="kw">function</span> <span class="fn">correlationMiddleware</span>(<span class="prop">req</span>, <span class="prop">res</span>, <span class="prop">next</span>) {
+  <span class="kw">const</span> incomingId = req.headers[<span class="str">'x-correlation-id'</span>];
+  <span class="kw">const</span> correlationId = (typeof incomingId === <span class="str">'string'</span> && incomingId.<span class="fn">trim</span>()) ? incomingId.<span class="fn">trim</span>() : <span class="fn">uuid</span>();
+  req.correlationId = correlationId;
+  res.<span class="fn">setHeader</span>(<span class="str">'X-Correlation-ID'</span>, correlationId);
+  correlationStorage.<span class="fn">run</span>({ correlationId }, () => <span class="fn">next</span>());
+}</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><code>AsyncLocalStorage</code> يعمل مثل "خيط سياق" خاص بكل طلب غير متزامن؛ حتى لو استدعت دالة داخلية دالة أخرى دون تمرير <code>req</code> كمعامل، يمكنها سحب نفس المعرّف عبر <code>getCorrelationId()</code>.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>في حال لم يُمرر Nginx أو العميل ترويسة <code>X-Correlation-ID</code>، يولد Express UUID جديداً ويرده أيضاً للمتصفح في الهيدر.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"يتولد المعرّف عند دخول الطلب عبر Nginx أو <code>correlationId.js</code> ويُخزن في <code>AsyncLocalStorage</code>، ما يسمح لأي طبقة في الكود باسترداده تلقائياً وتسجيله دون تعديل تواقيع الدوال."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="qcard purple searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">15</div>
+      <h3>إجابة سؤال الشريحة 8: "كيف يمر المعرّف عبر gRPC؟" — أين في كود Node وLaravel؟</h3>
+      <span class="qtag">gRPC Metadata · ContextInterface</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/utils/grpcInventoryClient.js</span> (34–54) &amp; <span>inventory-service/app/Services/InventoryGrpcService.php</span> (21–31)</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">grpcInventoryClient.js &amp; InventoryGrpcService.php</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// في Node.js (المرسل): وضع المعرّف داخل gRPC Metadata (تشبه HTTP Headers فوق HTTP/2)</span>
+<span class="kw">const</span> <span class="fn">buildMetadata</span> = () => {
+  <span class="kw">const</span> metadata = <span class="kw">new</span> grpc.<span class="fn">Metadata</span>();
+  <span class="kw">const</span> correlationId = correlationMiddleware.<span class="fn">getCorrelationId</span>();
+  <span class="kw">if</span> (correlationId) metadata.<span class="fn">set</span>(<span class="str">'x-correlation-id'</span>, correlationId);
+  <span class="kw">return</span> metadata;
+};
+client.<span class="fn">ReserveStock</span>(payload, <span class="fn">buildMetadata</span>(), { deadline }, callback);
+
+<span class="cmt">// في Laravel gRPC (المستقبل): استخراجه من ContextInterface وتسجيله</span>
+<span class="kw">private function</span> <span class="fn">getCorrelationId</span>(ContextInterface $ctx): string {
+    $raw = $ctx-&gt;<span class="fn">getValue</span>(<span class="str">'x-correlation-id'</span>);
+    <span class="kw">return</span> is_array($raw) ? (string) ($raw[<span class="num">0</span>] ?? <span class="str">'none'</span>) : ($raw ? (string) $raw : <span class="str">'none'</span>);
+}
+Log::<span class="fn">info</span>(<span class="str">'gRPC ReserveStock'</span>, [<span class="str">'correlation_id'</span> =&gt; $correlationId, <span class="str">'order_id'</span> =&gt; $orderId]);</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>في بروتوكول gRPC لا نلوّث رسائل الـ Protobuf ببيانات التتبع غالباً، بل نستخدم <strong>gRPC Metadata</strong> التي تسافر في إطارات HTTP/2 Headers.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>أضفنا <code>buildMetadata()</code> إلى كل التوابع الأربعة: <code>GetProduct</code> و<code>CheckStock</code> و<code>ReserveStock</code> و<code>ReleaseStock</code>، وكذلك مرّرناه في استدعاءات <code>axios</code> لـ Laravel HTTP في [productService.js](file:///c:/Users/Bashar/Desktop/Ecommerce%20project/Ecommerce_university_Internet_Application/backend/modules/product/productService.js#L84).</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"يمر <code>Correlation ID</code> عبر gRPC داخل <code>grpc.Metadata</code> بمفتاح <code>x-correlation-id</code> من Node.js، ويستخرجه خادم Laravel عبر <code>$ctx-&gt;getValue('x-correlation-id')</code> ليسجله في كل عملية مخزون."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="qcard purple searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">16</div>
+      <h3>إجابة سؤال الشريحة 8: "وكيف يمر المعرّف عبر RabbitMQ إلى العامل؟" — أين هذا في الكود؟</h3>
+      <span class="qtag">AMQP Headers · EmailWorker</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/queues/emailQueue.js</span> (8–40) &amp; <span>backend/workers/emailWorker.js</span> (181–192)</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">emailQueue.js &amp; emailWorker.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// 1) في الناشر (emailQueue.js): تضمين المعرّف في AMQP headers وفي payload</span>
+<span class="kw">const</span> correlationId = payload?.correlationId || correlationMiddleware.<span class="fn">getCorrelationId</span>() || <span class="str">'none'</span>;
+channel.<span class="fn">publish</span>(TOPOLOGY.EXCHANGE, TOPOLOGY.ROUTING_KEY, Buffer.<span class="fn">from</span>(JSON.<span class="fn">stringify</span>({ ...payload, correlationId })), {
+  <span class="prop">persistent</span>: <span class="kw">true</span>,
+  <span class="prop">headers</span>: { <span class="str">'x-retry-count'</span>: <span class="num">0</span>, <span class="str">'x-correlation-id'</span>: correlationId }
+});
+
+<span class="cmt">// 2) في العامل (emailWorker.js): استخراج نفس المعرّف وكتابته في السجل (والاحتفاظ به عند Retry)</span>
+<span class="kw">const</span> correlationId = headers[<span class="str">'x-correlation-id'</span>] || payload.correlationId || <span class="str">'none'</span>;
+logger.<span class="fn">info</span>(<span class="str">'EmailWorker received job'</span>, { <span class="prop">correlation_id</span>: correlationId, <span class="prop">worker_id</span>: WORKER_ID, <span class="prop">order_id</span>: orderId });</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>حتى في الدالة غير المتزامنة (IIFE) في <code>orderService.js</code>، يحفظ Node.js سياق <code>AsyncLocalStorage</code> فتتمكن <code>emailQueue.js</code> من قراءة نفس الـ <code>correlation_id</code>.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>يُسافر المعرّف مع الرسالة داخل <code>headers['x-correlation-id']</code> وعند إعادة المحاولة في <code>emailWorker.js</code> يُحفظ بنفس الترويسة ليبقى التتبع متصلاً حتى الوصول للـ DLQ.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"نمرّر المعرّف عبر RabbitMQ في ترويسات الرسالة <code>headers['x-correlation-id']</code> وفي الـ payload، فيقرأه عامل البريد ويسجله مع كل محاولة أو انتقال إلى الـ DLQ."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: REDACTION -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(5,150,105,0.12);">🔒</div>
+    <div>
+      <h2>خامساً: حماية البيانات الحساسة في السجلات (Log Redaction)</h2>
+      <p>منع تسريب كلمات المرور والتوكنات والمفاتيح السرية — شريحة 9</p>
+    </div>
+    <div class="slide-ref">SLIDE 9</div>
+  </div>
+
+  <!-- Q17 -->
+  <div class="qcard green searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">17</div>
+      <h3>كيف منعنا ظهور كلمة المرور (و<code>confirmPassword</code> و<code>resetCode</code>) في السجلات حتى عند فشل الطلب في <code>errorLogger</code>؟</h3>
+      <span class="qtag">Deep Masking</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/utils/logger.js</span> (10–73) &amp; <span>backend/middlewares/errorLogger.js</span> (1–15)</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/utils/logger.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="kw">const</span> SENSITIVE_KEYS = <span class="kw">new</span> <span class="fn">Set</span>([
+  <span class="str">'password'</span>, <span class="str">'passwordconfirm'</span>, <span class="str">'confirmpassword'</span>, <span class="str">'currentpassword'</span>,
+  <span class="str">'newpassword'</span>, <span class="str">'newpasswordconfirm'</span>, <span class="str">'resetcode'</span>, <span class="str">'passwordresetcode'</span>,
+  <span class="str">'otp'</span>, <span class="str">'token'</span>, <span class="str">'accesstoken'</span>, <span class="str">'refreshtoken'</span>, <span class="str">'authorization'</span>,
+  <span class="str">'cookie'</span>, <span class="str">'secret'</span>, <span class="str">'jwt'</span>, <span class="str">'jwt_secret'</span>, <span class="str">'smtp_pass'</span>, <span class="str">'apikey'</span>, <span class="str">'creditcard'</span>,
+]);
+
+<span class="cmt">// دالة عودية (Recursive) تدخل داخل كل الكائنات والمصفوفات المتداخلة مثل req.body</span>
+<span class="kw">for</span> (<span class="kw">const</span> [key, val] <span class="kw">of</span> Object.<span class="fn">entries</span>(value)) {
+  <span class="kw">if</span> (SENSITIVE_KEYS.<span class="fn">has</span>(key.<span class="fn">toLowerCase</span>())) {
+    masked[key] = <span class="str">'***REDACTED***'</span>;
+  } <span class="kw">else</span> {
+    masked[key] = <span class="fn">maskSensitive</span>(val, depth + <span class="num">1</span>);
+  }
+}</pre>
+      </div>
+      <div class="exp-title">🔍 لماذا كان التغليف العودي (Deep Recursive) ضرورياً؟</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>في [errorLogger.js](file:///c:/Users/Bashar/Desktop/Ecommerce%20project/Ecommerce_university_Internet_Application/backend/middlewares/errorLogger.js#L11) يُرسل <code>body: req.body</code> ككائن متداخل داخل كائن الخطأ. النسخ السطحي <code>{ ...obj }</code> لم يكن ليفحص الحقول داخل <code>body</code>!</div></div>
+        <div class="step"><div class="step-dot">2</div><div>الدالة العودية تنزل حتى 6 مستويات وتستبدل أي قيمة باسم حساس (بصرف النظر عن حالة الأحرف) بالقيمة الآمنة <code>***REDACTED***</code>.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"كتبنا دالة تغليف عودية <code>maskSensitive</code> داخل المنسق المركزي لـ Winston، تفحص كل الكائنات المتداخلة كـ <code>req.body</code> وتستبدل أي كلمة مرور أو كود تحقق بـ <code>***REDACTED***</code> قبل الطبع."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q18 -->
+  <div class="qcard green searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">18</div>
+      <h3>كيف منعنا ظهور التوكنات (<code>JWT</code> و<code>Bearer</code>) حتى عندما تكون مدمجة داخل نصوص أو روابط إعادة توجيه؟</h3>
+      <span class="qtag">Regex JWT Redaction</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/utils/logger.js</span> (41–46) &amp; <span>backend/modules/user/authService.js</span> (1417–1423)</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/utils/logger.js &amp; authService.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// 1) في logger.js: تطهير النصوص من أي توكن JWT حتى لو وُضع داخل رسالة أو رابط</span>
+<span class="kw">if</span> (<span class="kw">typeof</span> value === <span class="str">'string'</span>) {
+  <span class="kw">return</span> value
+    .<span class="fn">replace</span>(<span class="str">/Bearer\s+[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+/gi</span>, <span class="str">'Bearer ***REDACTED***'</span>)
+    .<span class="fn">replace</span>(<span class="str">/eyJ[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+/g</span>, <span class="str">'***REDACTED_JWT***'</span>);
+}
+
+<span class="cmt">// 2) في authService.js: إزالة ?token=${accessToken} من سجل Google OAuth</span>
+logger.<span class="fn">info</span>(<span class="str">"Google OAuth flow completed successfully"</span>, {
+  <span class="prop">meta</span>: { <span class="prop">userId</span>: user._id, <span class="prop">redirect</span>: <span class="str">`<span class="prop">${process.env.CLIENT_URL}</span>/oauth-success`</span> }
+});</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>إزالة التوكن من سجل <code>authService.js</code> + منع طباعة التوكن في <code>protect</code> (نطبع فقط <code>hasToken: true</code> و<code>userId</code>) + صائد Regex في <code>logger.js</code> تشكل دفاعاً متعدد الطبقات ضد تسريب أي JWT.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"نحمي التوكنات بطبقتين: عدم إرسالها للسجل أصلاً (نكتفي بـ <code>hasToken: true</code> و<code>userId</code>)، مع تعبير نمطي Regex في <code>logger.js</code> يحجب أي توكن <code>Bearer</code> أو <code>eyJ...</code> تلقائياً."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: PROOF & OBSERVABILITY HARDENING -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(5,150,105,0.12);">🧪</div>
+    <div>
+      <h2>سادساً: الإثباتات العملية وتكامل Redis عبر النسخ</h2>
+      <p>إثبات اللوحة تحت الضغط، التنبيه، تتبع طلب واحد، وRate Limit مشترك — شريحة 10</p>
+    </div>
+    <div class="slide-ref">SLIDE 10</div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="qcard amber searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">19</div>
+      <h3>كيف ربطنا <code>trust proxy</code> و<code>Rate Limit</code> على Redis المشترك لتسجيل IP العميل الحقيقي وتوحيد الحماية؟</h3>
+      <span class="qtag">RedisRateLimitStore · trust proxy</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/utils/redisRateLimitStore.js</span> &amp; <span>backend/app.js</span> (25, 97–105) &amp; <span>backend/modules/user/authRoute.js</span></div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">redisRateLimitStore.js &amp; app.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// 1) في app.js: قراءة IP العميل الحقيقي من X-Forwarded-For وليس IP حاوية Nginx</span>
+app.<span class="fn">set</span>(<span class="str">'trust proxy'</span>, <span class="num">1</span>);
+
+<span class="cmt">// 2) متجر موزع لـ express-rate-limit مرفوع على Redis:</span>
+<span class="kw">class</span> <span class="fn">RedisRateLimitStore</span> {
+  <span class="fn">constructor</span>(options = {}) {
+    <span class="kw">this</span>.prefix = options.prefix || <span class="str">'rl:'</span>;
+    <span class="kw">this</span>.localKeys = <span class="kw">false</span>; <span class="cmt">// يُخبر express-rate-limit أن العداد مشترك بين كل النسخ</span>
+  }
+  <span class="kw">async</span> <span class="fn">increment</span>(key) {
+    <span class="kw">const</span> { totalHits, ttlMs } = <span class="kw">await</span> redis.<span class="fn">rateLimitIncrement</span>(<span class="kw">this</span>.prefix + key, <span class="kw">this</span>.windowMs);
+    <span class="kw">return</span> { totalHits, <span class="prop">resetTime</span>: <span class="kw">new</span> <span class="fn">Date</span>(Date.<span class="fn">now</span>() + ttlMs) };
+  }
+}</pre>
+      </div>
+      <div class="exp-title">🔍 لماذا هذا مهم للمراقبة والأمان؟</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>بدون <code>trust proxy</code>، تسجل سجلات JSON كل الطلبات بنفس IP (<code>172.20.0.x</code> الخاص بـ Nginx) ولا يمكنك تتبع IP مهاجم حقيقي.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>بدون <code>RedisRateLimitStore</code> (بأمر Lua ذري <code>INCR + PEXPIRE</code>)، تحسب كل نسخة من الثلاث العداد بذاكرتها فينفذ المهاجم 30 محاولة دخول بدل 10! الآن تشترك النسخ الثلاث في عداد Redis واحد.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"فعّلنا <code>trust proxy</code> لتظهر عناوين IP الحقيقية في سجلات JSON، ورفعنا عداد <code>express-rate-limit</code> على Redis بعملية Lua ذرية ليبقى الحد موحداً عبر النسخ الثلاث."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="qcard green searchable">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">20</div>
+      <h3>الشريحة 10 تطلب 4 إثباتات حيّة: اللوحة تحت الضغط، انطلاق تنبيه، تتبع طلب واحد، وفحص الأسرار — كيف ننفذها أمام الدكتور؟</h3>
+      <span class="qtag">Live Demo · Slide 10</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>أوامر التقييم الحي في المتصفح والتيرمينال</span></div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">Terminal Demo Commands</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt"># 1) اللوحة تحت الضغط (افتح http://localhost:3000 وشغّل):</span>
+node benchmarks/run_load_distribution.js 500
+
+<span class="cmt"># 2) انطلاق تنبيه عند إيقاف خدمة (انتظر ~15 ثانية وافتح http://localhost:9090/alerts أو Grafana):</span>
+docker stop tic-backend-2
+<span class="cmt"># بعد رؤية BackendInstanceDown = FIRING، أعد تشغيلها:</span>
+docker start tic-backend-2
+
+<span class="cmt"># 3) تتبع طلب واحد عبر 4 خدمات بمعرّف واحد:</span>
+docker logs tic-backend-1 | findstr "e2e-order-trace"
+docker logs tic-inventory | findstr "e2e-order-trace"
+docker logs tic-email-worker-1 | findstr "e2e-order-trace"
+
+<span class="cmt"># 4) إثبات اختفاء كلمات المرور والتوكنات بعد تسجيل الدخول (شريحة 9):</span>
+docker logs tic-backend-1 | findstr "password"</pre>
+      </div>
+      <div class="proof-box">
+        <h4>📊 النتائج الحقيقية التي تحققت في الفحص الشامل:</h4>
+        <div class="proof-row">
+          <div class="proof-stat"><span class="val" style="color:#34d399">500 / 500</span><span class="lbl">نجاح وتوازن (33.3% لكل نسخة)</span></div>
+          <div class="proof-stat"><span class="val" style="color:#f87171">FIRING</span><span class="lbl">تنبيه BackendInstanceDown</span></div>
+          <div class="proof-stat"><span class="val">4 / 4</span><span class="lbl">تتبع الطلب (Nginx→API→gRPC→Worker)</span></div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"نضغط النظام بـ 500 طلب فترسم Grafana توازن النسخ وزمن p95، ثم نوقف <code>tic-backend-2</code> فينطلق تنبيه <code>BackendInstanceDown</code>، ثم نأخذ <code>correlation_id</code> واحداً ونُريه في سجلات Nginx والباك إند والمستودع والعامل بصيغة JSON خالية من أي كلمة مرور أو توكن."</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========================================================================= -->
+<!-- TAB 2: 12 THEORETICAL QUESTIONS FOR NON-BACKEND DEVELOPERS                -->
+<!-- ========================================================================= -->
+<div id="theorySection" class="container" style="display:none;">
+
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(37,99,235,0.12);">🧠</div>
+    <div>
+      <h2>القسم النظري: مفاهيم المتطلب السادس بلغة بسيطة</h2>
+      <p>12 سؤالاً نظرياً مشروحاً لغير مختصي الـ Backend بتشبيهات من الحياة اليومية</p>
+    </div>
+    <div class="slide-ref">12 CONCEPTS</div>
+  </div>
+
+  <div class="theory-grid">
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>1️⃣ ما الفرق بين Monitoring (المراقبة) و Observability (القدرة على التتبع)؟</h3>
+        <span class="qtag blue" style="background:rgba(37,99,235,0.12);color:#60a5fa;">SLIDE 3</span>
+      </div>
+      <div class="tq">❓ لماذا نجمع أكثر من أداة بدل الاكتفاء بـ "هل الموقع شغال أم لا؟"</div>
+      <p><strong>Monitoring</strong> تخبرك أن السيارة تعطلت (ضوء المكينة اشتعل). أما <strong>Observability</strong> فتعطيك قراءة الحساسات كاملة لتعرف <em>لماذا</em> تعطلت وأي قطعة بالضبط تحتاج إصلاحاً دون تخمين.</p>
+      <div class="t-analogy">🚗 <strong>تشبيه:</strong> ضوء "افحص المحرك" = Monitoring. جهاز فحص الكمبيوتر الذي يقرأ الأكواد وتاريخ الأعطال = Observability.</div>
+      <p class="summary">✅ هدف المتطلب السادس: نعرف أن هناك خللاً ونعرف سببه ومكانه قبل أن يتصل الزبون يشتكي.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>2️⃣ ما هي الأعمدة الثلاثة للمراقبة وما سؤال كل عمود؟ (شريحة 4)</h3>
+        <span class="qtag blue" style="background:rgba(37,99,235,0.12);color:#60a5fa;">SLIDE 4</span>
+      </div>
+      <div class="tq">❓ ما الفرق بين Metrics و Alerts و Logs؟</div>
+      <p>• <strong>المقاييس (Metrics):</strong> تسأل "كم وكم مرة؟" — أرقام مجمعة عبر الزمن (عدد الطلبات، السرعة).<br>• <strong>التنبيهات (Alerts):</strong> تسأل "متى أعرف؟" — إنذار يتفعل عند تجاوز رقم خطير.<br>• <strong>السجلات (Logs):</strong> تسأل "ماذا حدث بالضبط؟" — تفاصيل كل حدث لطلب معين.</p>
+      <div class="t-analogy">🏥 <strong>تشبيه غرفة العناية:</strong> جهاز نبضات القلب والأرقام = Metrics. الجرس الذي يرن لو هبط النبض = Alert. ملف المريض المكتوب فيه كل دواء أعطي له والساعة = Logs.</div>
+      <p class="summary">✅ كل أداة تكمل الأخرى: الرسم ينبّهك بوجود مشكلة، التنبيه يوقظك، والسجل يكشف التفاصيل.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>3️⃣ ما وظيفة Prometheus وما وظيفة Grafana؟ ولماذا نحتاج كليهما؟</h3>
+        <span class="qtag teal" style="background:rgba(8,145,178,0.12);color:#22d3ee;">SLIDE 5</span>
+      </div>
+      <div class="tq">❓ لماذا لم نستخدم أداة واحدة فقط؟</div>
+      <p><strong>Prometheus</strong> هو "جامع الأرقام والمخزن": يمر كل 5 ثوانٍ على السيرفرات وRabbitMQ ويسجل الأرقام بوقت حدوثها. أما <strong>Grafana</strong> فهي "الشاشة الجميلة": تقرأ من Prometheus وترسم خطوطاً ورسوماً بيانية واضحة تقرأها بالعين في ثانية.</p>
+      <div class="t-analogy">📒 <strong>تشبيه:</strong> المحاسب الذي يجمع الفواتير ويسجلها في دفاتر = Prometheus. المدير الذي يصمم رسماً بيانياً أنيقاً للمبيعات لعرضه في الاجتماع = Grafana.</div>
+      <p class="summary">✅ Prometheus يجمع ويحسب، وGrafana ترسم لوحة واحدة تجيب: هل النظام بخير؟</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>4️⃣ لماذا نقيس زمن الاستجابة بـ p95 وليس بالمتوسط (Average)؟ (شريحة 5)</h3>
+        <span class="qtag amber" style="background:rgba(217,119,6,0.12);color:#fbbf24;">SLIDE 5</span>
+      </div>
+      <div class="tq">❓ ما العيب الخفي في حساب المتوسط الحسابي للسرعة؟</div>
+      <p>المتوسط يخدعك! لو فتحت الصفحة الرئيسية لـ 95 شخصاً خلال نصف ثانية، وعلّقت الصفحة لـ 5 أشخاص لمدة 20 ثانية — سيظهر المتوسط وكأنه "ثانية ونصف فقط" فتظن أن موقعك سريع، بينما 5% من زبائنك يتركون المتجر غاضبين!</p>
+      <div class="t-analogy">🍕 <strong>تشبيه توصيل الطعام:</strong> لو وصل 95 طلباً في 15 دقيقة و5 طلبات بعد ساعتين، متوسطك 20 دقيقة (ممتاز ورقياً)، لكن p95 يكشف أن 5% عانوا تأخيراً كارثياً!</div>
+      <p class="summary">✅ مقياس p95 يخبرك بالحد الأقصى للوقت الذي انتظره أسرع 95% من المستخدمين ويكشف البطء الحقيقي.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>5️⃣ لماذا نهتم بنسبة أخطاء 5xx في التنبيهات ولا نقلق من أخطاء 4xx؟</h3>
+        <span class="qtag red" style="background:rgba(220,38,38,0.12);color:#f87171;">SLIDE 5–6</span>
+      </div>
+      <div class="tq">❓ ما الفرق البسيط بين خطأ 4xx وخطأ 5xx؟</div>
+      <p>• <strong>4xx (مثل 401 أو 404):</strong> غلط من المستخدم — كتب كلمة مرور خطأ أو طلب صفحة غير موجودة. السيرفر سليم ويعمل كما يجب!<br>• <strong>5xx (مثل 500 أو 502):</strong> غلط من عندنا (من السيرفر) — قاعدة البيانات انقطعت أو كودنا انهار. هذا ما يستوجب تنبيهاً فوراً!</p>
+      <div class="t-analogy">🏦 <strong>تشبيه البنك:</strong> عميل أدخل رقم بطاقته غلط فرفضته الصرافة = 4xx (طبيعي). الصرافة طفت وبلعت البطاقة = 5xx (كارثة تتطلب فني صيانة فوراً!).</div>
+      <p class="summary">✅ لذلك قاعدة <code>HighHttpErrorRate</code> تراقب <code>status_code=~"5.."</code> حصراً.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>6️⃣ ما هو إرهاق التنبيهات (Alert Fatigue)؟ وكيف نتجنبه عند وضع الحدود؟ (شريحة 6)</h3>
+        <span class="qtag red" style="background:rgba(220,38,38,0.12);color:#f87171;">SLIDE 6</span>
+      </div>
+      <div class="tq">❓ "التنبيه الذي يرنّ طوال الوقت يتجاهله الجميع" — كيف صممنا حدوداً ذكية؟</div>
+      <p>إذا جعلت المنبّه يرن على كل خطأ عابر أو ومضة ثانية واحدة، ستعتاد تجاهله، وعندما تقع الكارثة الحقيقية لن يقرأه أحد! لذلك وضعنا مهلة انتظار (<code>for: 10s</code> / <code>30s</code>) وحدوداً منطقية (&gt; 5% أخطاء، &gt; 20 رسالة متراكمة).</p>
+      <div class="t-analogy">🐺 <strong>تشبيه قصة الراعي والذئب:</strong> جهاز إنذار السيارة الذي يرن كلما مرت قطة يجعل الجيران يتجاهلونه حتى يوم يُسرق بالفعل!</div>
+      <p class="summary">✅ التنبيه الذكي لا يرن إلا لخلل مستمر يستحق الاستيقاظ وإصلاحه فعلاً.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>7️⃣ لماذا نكتب السجلات بصيغة JSON بدلاً من جمل نصية مقروءة فقط؟ (شريحة 7)</h3>
+        <span class="qtag teal" style="background:rgba(8,145,178,0.12);color:#22d3ee;">SLIDE 7</span>
+      </div>
+      <div class="tq">❓ ما الفرق بين "Order 152 created for user 7" وكائن JSON؟</div>
+      <p>الجملة النصية سهلة لعين الإنسان لـ 5 أسطر، لكن عندما يصبح لديك مليون سطر وتتوقف النسخة 2، كيف تطلب من الحاسوب: "أحضر لي فقط أخطاء الزبون رقم 7 في السيرفر الثاني"؟ بصيغة <strong>JSON</strong>، كل معلومة تقف في خانة مسماة، فيصبح البحث والفرز فورياً كجدول Excel.</p>
+      <div class="t-analogy">🗂️ <strong>تشبيه:</strong> رسائل واتساب عشوائية مكتوبة بخط اليد مقابل جدول Excel منظم بأعمدة: التاريخ، الاسم، رقم الطلب، والحالة.</div>
+      <p class="summary">✅ سجلات JSON تحوّل الفوضى النصية إلى بيانات قابلة للتصفية والبحث الدقيق خلال أجزاء من الثانية.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>8️⃣ ما هو Correlation ID؟ ولماذا نمرره بين كل الخدمات؟ (شريحة 8)</h3>
+        <span class="qtag purple" style="background:rgba(124,58,237,0.12);color:#a78bfa;">SLIDE 8</span>
+      </div>
+      <div class="tq">❓ كيف نتتبع طلب شراء واحد مرّ عبر 4 برامج مختلفة؟</div>
+      <p>طلب الشراء يدخل من Nginx ← ثم إحدى نسخ Node.js ← ثم يسأل خدمة المستودع بـ Laravel ← ثم يرمي إيميلاً في RabbitMQ ← يقرأه أحد العمال الثلاثة! لو اشتكى زبون أن طلبه تأخر، نعطي رحلته "رقم تذكرة واحد" يرافقها في كل المحطات، فبمجرد البحث بهذا الرقم تظهر كل خطواته مرتبة.</p>
+      <div class="t-analogy">✈️ <strong>تشبيه الشحن الجوي:</strong> رقم التتبع (Tracking Number) على طردك؛ يتفحصه المطار الأول ثم شركة النقل ثم المستودع ثم السائق، وبالرقم نفسه تعرف أين توقف الطرد!</div>
+      <p class="summary">✅ معرّف واحد (<code>correlation_id</code>) يربط السجلات المتناثرة عبر Nginx والباك إند وgRPC وRabbitMQ في قصة واحدة كاملة.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>9️⃣ ما هي الأسرار التي يُحظر ظهورها في السجلات نهائياً؟ ولماذا؟ (شريحة 9)</h3>
+        <span class="qtag green" style="background:rgba(5,150,105,0.12);color:#34d399;">SLIDE 9</span>
+      </div>
+      <div class="tq">❓ ماذا تفعل تقنية Log Redaction؟</div>
+      <p>السجلات تُحفظ لأسابيع ويقرأها المطورون وقد تُنقل لأدوات تحليل خارجية. إذا سجّل النظام كلمات المرور، توكنات الدخول (JWT)، أو مفاتيح الـ API نصاً صريحاً، فسيكفي وصول أي شخص لملف السجلات لاختراق كل الحسابات!</p>
+      <div class="t-analogy">💳 <strong>تشبيه الفاتورة:</strong> عندما تدفع بالبطاقة البنكية في متجر، يطبع الإيصال آخر 4 أرقام فقط ويُخفي الباقي بـ <code>****</code> حتى لو وقع الإيصال في يد غيرك.</div>
+      <p class="summary">✅ نقوم بعملية <code>***REDACTED***</code> التلقائية قبل كتابة أي سطر سجل لحماية كلمة المرور والتوكنات.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>🔟 ما معنى Scraping مقابل Pushing في عالم المراقبة؟</h3>
+        <span class="qtag blue" style="background:rgba(37,99,235,0.12);color:#60a5fa;">ARCHITECTURE</span>
+      </div>
+      <div class="tq">❓ لماذا يسحب Prometheus البيانات من التطبيق ولا ينتظر التطبيق أن يرسلها؟</div>
+      <p>في أسلوب <strong>Pull (Scraping)</strong>، Prometheus هو الذي يتصل بالسيرفر كل 5 ثوانٍ ويطلب الأرقام من <code>/metrics</code>. الفائدة الخارقة: إذا مات السيرفر فجأة، سيكتشف Prometheus فوراً أن السحب فشل فيعرف أنه مات (<code>up == 0</code>)، بدل أن ينتظر الميت أن يخبره أنه مات!</p>
+      <div class="t-analogy">📞 <strong>تشبيه الحراسة:</strong> القائد يتصل بالحارس كل ساعة ليتأكد أنه صاحٍ (Pull)؛ لو لم يرد الحارس، يعرف القائد فوراً أن هناك مشكلة!</div>
+      <p class="summary">✅ السحب الدوري يضمن كشف الأعطال حتى عند التوقف الفوري والمفاجئ لأي حاوية.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>1️⃣1️⃣ ما أهمية مراقبة حجم طابور RabbitMQ بالتوازي مع مراقبة السيرفرات؟</h3>
+        <span class="qtag amber" style="background:rgba(217,119,6,0.12);color:#fbbf24;">SLIDE 5–6</span>
+      </div>
+      <div class="tq">❓ أليس كافياً أن السيرفرات الثلاثة ترد بـ 200 OK؟</div>
+      <p>لا! قد ترد السيرفرات بسرعة 200 OK وتنجح الطلبات، لكن عمّال الإيميل في الخلفية متوقفون! بدون مراقبة حجم الطابور (<code>rabbitmq_queue_messages</code>)، لن تلاحظ أن مئات الإيميلات متجمدة في الطابور ولا تصل للزبائن إلا بعد فوات الأوان.</p>
+      <div class="t-analogy">🍔 <strong>تشبيه المطعم:</strong> الكاشير يأخذ الفلوس بسرعة 100% (السيرفرات بخير)، لكن سكة الفواتير للمطبخ متوقفة وعليها 50 ورقة متراكمة (امتلاء الطابور)!</div>
+      <p class="summary">✅ مراقبة الطابور تضمن أن المهام غير المتزامنة بالخلفية تسير بسلاسة مثل الواجهة الأمامية تماماً.</p>
+    </div>
+
+    <div class="tcard searchable">
+      <div class="tcard-header">
+        <h3>1️⃣2️⃣ لماذا رفعنا Rate Limit على Redis أيضاً ضمن جاهزية النظام الموزّع؟</h3>
+        <span class="qtag green" style="background:rgba(5,150,105,0.12);color:#34d399;">MULTI-REPLICA</span>
+      </div>
+      <div class="tq">❓ ما علاقة توحيد الحماية بـ Redis ببيئة الـ 3 نسخ؟</div>
+      <p>لو احتفظت كل نسخة بعداد محلي للمحاولات الفاشلة (10 محاولات دخول)، سيتمكن المخترق من تجربة 30 كلمة مرور لأنه في كل مرة يتنقل بين النسخة 1 و2 و3 عبر موزّع الحمل! برفع العداد إلى Redis، ترى النسخ الثلاث رقماً واحداً مشتركاً لكل مستخدم (مع تسجيل IP الحقيقي عبر <code>trust proxy</code>).</p>
+      <div class="t-analogy">🚪 <strong>تشبيه الحراس الثلاثة:</strong> 3 حراس على 3 بوابات لنفس المبنى، يكتبون على دفتر مشترك واحد عبر اللاسلكي؛ لو طُرد مشاغب من البوابة 1، ترفضه البوابة 2 فوراً.</div>
+      <p class="summary">✅ Redis + <code>trust proxy</code> يضمنان أماناً حقيقياً وسجلات تعرض IP المستخدم الفعلي لا IP موازن الحمل.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  <p>المتطلب السادس والأخير · المراقبة وتتبع الأعطال · Monitoring &amp; Observability</p>
+  <p style="margin-top:6px;">مشروع تطبيقات الإنترنت المتقدمة — جامعة دمشق · كلية هندسة تكنولوجيا المعلومات © 2026</p>
+</footer>
+
+<script>
+function toggleCard(header) {
+  header.closest('.qcard').classList.toggle('open');
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('codeSection').style.display = tab === 'code' ? '' : 'none';
+  document.getElementById('theorySection').style.display = tab === 'theory' ? '' : 'none';
+}
+
+function expandAll() {
+  document.querySelectorAll('.qcard').forEach(c => c.classList.add('open'));
+}
+
+function collapseAll() {
+  document.querySelectorAll('.qcard').forEach(c => c.classList.remove('open'));
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = '✔ تم';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'نسخ';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input', function (e) {
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.searchable').forEach(item => {
+    const match = item.innerText.toLowerCase().includes(q);
+    item.style.display = match ? '' : 'none';
+    if (q && match && item.classList.contains('qcard')) {
+      item.classList.add('open');
+    }
+  });
+});
+
+// Open first 2 cards by default
+document.querySelectorAll('.qcard').forEach((c, idx) => {
+  if (idx < 2) c.classList.add('open');
+});
+</script>
+</body>
+</html>

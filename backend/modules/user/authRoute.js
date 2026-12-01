@@ -1,11 +1,13 @@
 const express = require("express");
 const rateLimit = require("express-rate-limit");
+const RedisRateLimitStore = require("../../utils/redisRateLimitStore");
 const router = express.Router();
 
-// Dedicated rate limiter for login attempts (Security Requirement: Limit login attempts)
+// Dedicated distributed rate limiter for login attempts (Shared across all 3 replicas via Redis)
 const loginLimiter = rateLimit({
    windowMs: 15 * 60 * 1000, // 15 minutes
-   max: 10, // Limit to 5 attempts per IP per 15 minutes
+   max: 10, // Limit to 10 attempts per IP per 15 minutes across the whole cluster
+   store: new RedisRateLimitStore({ prefix: "rl:login:" }),
    message: {
       status: "fail",
       message: "Too many login attempts from this IP. Please try again after 15 minutes.",

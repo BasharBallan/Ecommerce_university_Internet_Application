@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الموسوعة الشاملة لتقييم مشروع تطبيقات الإنترنت | الدليل الذهبي للمقابلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #dbeafe;
+      --secondary: #059669;
+      --secondary-light: #d1fae5;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --dark: #0f172a;
+      --dark-card: #1e293b;
+      --gray-bg: #f8fafc;
+      --gray-border: #e2e8f0;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --code-bg: #0f172a;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--gray-bg);
+      color: var(--text-main);
+      line-height: 1.8;
+      padding-bottom: 80px;
+    }
+
+    /* Print Optimization for PDF Generation */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+        margin-bottom: 25px !important;
+      }
+
+      .code-block {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .tab-content {
+        display: block !important;
+      }
+
+      .tab-pane {
+        display: block !important;
+      }
+
+      .page-break {
+        page-break-before: always;
+      }
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #0284c7 100%);
+      color: white;
+      padding: 50px 20px 40px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 4px 20px rgba(37, 99, 235, 0.2);
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 900;
+      margin-bottom: 15px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 1.15rem;
+      max-width: 850px;
+      margin: 0 auto 25px;
+      opacity: 0.95;
+      font-weight: 400;
+    }
+
+    .badge-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Action & Search Bar */
+    .controls-bar {
+      background: white;
+      margin-top: -30px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      border: 1px solid var(--gray-border);
+      position: sticky;
+      top: 15px;
+      z-index: 100;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 280px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 42px 12px 18px;
+      border: 2px solid var(--gray-border);
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    .search-box .search-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--text-main);
+      border: 2px solid var(--gray-border);
+    }
+
+    .btn-outline:hover {
+      background: var(--gray-bg);
+      border-color: #cbd5e1;
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 15px;
+      margin: 35px 0 25px;
+      border-bottom: 2px solid var(--gray-border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 8px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-border);
+      box-shadow: var(--shadow);
+      margin-bottom: 30px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: #93c5fd;
+    }
+
+    .card-header {
+      padding: 20px 28px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--gray-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .card-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .q-number {
+      background: var(--primary);
+      color: white;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .tag {
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .tag-blue {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .tag-green {
+      background: var(--secondary-light);
+      color: #065f46;
+    }
+
+    .tag-yellow {
+      background: var(--accent-light);
+      color: #92400e;
+    }
+
+    .tag-red {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .card-body {
+      padding: 28px;
+    }
+
+    /* Code Block */
+    .code-block-container {
+      position: relative;
+      margin: 18px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .code-header {
+      background: #1e293b;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      font-family: 'Fira Code', monospace;
+      direction: ltr;
+    }
+
+    .copy-btn {
+      background: #334155;
+      border: none;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary);
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: #f8fafc;
+      padding: 20px;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      direction: ltr;
+      text-align: left;
+    }
+
+    code {
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Explanations */
+    .explanation-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin: 20px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+    }
+
+    .step-list li {
+      position: relative;
+      padding-right: 32px;
+      margin-bottom: 12px;
+      font-size: 0.96rem;
+      line-height: 1.8;
+    }
+
+    .step-list li::before {
+      content: "✔";
+      position: absolute;
+      right: 0;
+      top: 0;
+      color: var(--secondary);
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .highlight-box {
+      background: #f8fafc;
+      border-right: 4px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin: 18px 0;
+      font-size: 0.95rem;
+    }
+
+    .analogy-card {
+      background: linear-gradient(to left, #eff6ff, #f8fafc);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 18px 0;
+    }
+
+    .analogy-title {
+      font-weight: 800;
+      color: #1e40af;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+    }
+
+    /* Theory Cards */
+    .theory-card {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-border);
+      box-shadow: var(--shadow);
+      margin-bottom: 25px;
+      padding: 28px;
+      transition: all 0.2s;
+    }
+
+    .theory-card:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+    }
+
+    .theory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+      gap: 15px;
+    }
+
+    .theory-header h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .interview-answer {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #065f46;
+    }
+
+    .interview-answer span {
+      display: block;
+      font-size: 0.85rem;
+      color: #047857;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      padding: 30px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--gray-border);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <span class="badge" style="margin-bottom: 15px; display: inline-block;">جامعة دمشق - كلية هندسة تكنولوجيا
+        المعلومات والاتصالات</span>
+      <h1>الموسوعة الشاملة لتقييم مشروع تطبيقات الإنترنت</h1>
+      <p>الدليل الذهبي الشامل: 20 سؤالاً برمجياً تفصيلياً مع الكود الأصلي والموقع الدقيق وشرح كل تعليمة، بالإضافة لقسم
+        المفاهيم النظرية المبسطة بتشبيهات واقعية
+      <div class="badge-bar">
+        <span class="badge">⚖️ Nginx Load Balancing</span>
+        <span class="badge">🛡️ High Availability & Failover</span>
+        <span class="badge">🐇 RabbitMQ Queues & DLQ</span>
+        <span class="badge">🔄 SAGA Pattern & Idempotency</span>
+        <span class="badge">⚡ Redis Caching & ETag</span>
+        <span class="badge">📡 Soketi / Pusher WebSockets</span>
+        <span class="badge">🗄️ MySQL Master/Replica</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Controls Bar -->
+    <div class="controls-bar no-print">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="ابحث في الأسئلة، الكود، أو المفاهيم النظرية...">
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-outline" onclick="expandAll()">📖 فتح جميع البطاقات</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-nav no-print">
+      <button class="tab-btn active" id="tabCodeBtn" onclick="switchTab('code')">💻 القسم العملي (20 سؤال مع السورس كود
+        والشرح)</button>
+      <button class="tab-btn" id="tabTheoryBtn" onclick="switchTab('theory')">🧠 القسم النظري (مفاهيم مبسطة
+        للمقابلة)</button>
+    </div>
+
+    <!-- =================================================================================== -->
+    <!-- TAB 1: 20 CODE QUESTIONS & ANSWERS                                                  -->
+    <!-- =================================================================================== -->
+    <div id="codeSection" class="tab-pane">
+
+      <!-- Question 1 -->
+      <div class="card search-item" data-keywords="load balancing nginx least_conn proxy_pass توزيع الاحمال موازنة">
+        <div class="card-header">
+          <h2><span class="q-number">1</span> كيف تم إعداد الـ Load Balancer لتوزيع الطلبات بين النسخ الثلاث وخوارزمية
+            least_conn؟</h2>
+          <span class="tag tag-blue">Nginx • Scalability</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>nginx/nginx.conf</code> (الأسطر 30–36 و 58–61)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>nginx/nginx.conf</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code># تعريف عنقود الخوادم (Upstream Cluster) مع خوارزمية أقل عدد اتصالات
+upstream backend_cluster {
+    least_conn; # توجيه الطلب إلى السيرفر الأقل انشغالاً بالاتصالات النشطة
+    server tic-backend-1:8000 max_fails=1 fail_timeout=5s;
+    server tic-backend-2:8000 max_fails=1 fail_timeout=5s;
+    server tic-backend-3:8000 max_fails=1 fail_timeout=5s;
+    keepalive 32;
+}
+
+server {
+    listen 80;
+    server_name localhost;
+
+    location / {
+        proxy_pass http://backend_cluster; # توجيه الطلبات الواردة إلى العنقود
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><code>least_conn;</code>: تعني توجيه كل طلب جديد إلى السيرفر الذي يملك حالياً أقل عدد من الاتصالات
+              النشطة (Active TCP Connections)، وهي أفضل بكثير من Round Robin عندما تختلف مدة معالجة الطلبات (مثل طلب
+              ثقيل لقاعدة البيانات مقابل طلب خفيف للكاش).</li>
+            <li><code>server tic-backend-1..3:8000</code>: أسماء الحاويات الداخلية المعرّفة في Docker Compose مع
+              منافذها.</li>
+            <li><code>max_fails=1 fail_timeout=5s</code>: إذا فشل السيرفر في الرد لمرة واحدة، يعتبره Nginx متوقفاً لمدة
+              5 ثوانٍ ولا يرسل إليه أي طلب خلالها.</li>
+            <li><code>keepalive 32;</code>: إبقاء 32 اتصال TCP مفتوحاً ومسبق التجهيز بين Nginx والباك إند لمنع استهلاك
+              الوقت في فتح اتصالات جديدة مع كل Request.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 2 -->
+      <div class="card search-item" data-keywords="x-served-by header instance identification ترويسة معرف السيرفر">
+        <div class="card-header">
+          <h2><span class="q-number">2</span> كيف يعرف المتصفح أو السكربت أي سيرفر من الثلاثة خدم طلبه؟ أين كود
+            الترويسة؟</h2>
+          <span class="tag tag-green">Backend • Middleware</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/app.js</code> (الأسطر 24–34)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/app.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// حقن الترويسات لمعرفة الحاوية الخادمة وإثبات التوزيع الأفقي
+const os = require('os');
+const INSTANCE_ID = process.env.INSTANCE_ID || os.hostname();
+
+app.use((req, res, next) => {
+  res.setHeader('X-Served-By', INSTANCE_ID);          // مثلاً: backend-1 أو backend-2 أو backend-3
+  res.setHeader('X-Instance-Hostname', os.hostname()); // معرّف حاوية دوكر الفريد (Container ID)
+  next();
+});</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><code>process.env.INSTANCE_ID</code>: متغير بيئة قمنا بتحديده لكل حاوية في
+              <code>docker-compose.yml</code> (الحاوية الأولى <code>backend-1</code>، الثانية <code>backend-2</code>،
+              الثالثة <code>backend-3</code>).</li>
+            <li><code>res.setHeader('X-Served-By', ...)</code>: يضيف هيدر رسمي في استجابة HTTP، وبذلك عندما يرسل سكربت
+              الاختبار 500 طلب، يقرأ هذا الهيدر من كل Response ويعرف بدقة متناهية الحاوية التي أجابت عليه.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 3 -->
+      <div class="card search-item" data-keywords="failover zero downtime proxy_next_upstream اعطال عدم توقف">
+        <div class="card-header">
+          <h2><span class="q-number">3</span> كيف يتعامل Nginx عند توقف أحد السيرفرات تلقائياً بدون أي انقطاع (Zero
+            Downtime)؟</h2>
+          <span class="tag tag-red">High Availability • Failover</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>nginx/nginx.conf</code> (الأسطر 68–76)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>nginx/nginx.conf</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code># إعدادات الصمود أمام الأعطال والتحويل التلقائي للبديل
+proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
+proxy_next_upstream_tries 3;
+proxy_next_upstream_timeout 5s;
+proxy_connect_timeout 2s;
+proxy_read_timeout 15s;
+proxy_send_timeout 15s;</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><code>proxy_next_upstream error timeout ...;</code>: إذا أرسل Nginx طلباً إلى <code>backend-2</code>
+              ووجدها مطفأة أو أعطت خطأ 502/503، فإنه <strong>لا يعيد الخطأ للمستخدم أبداً</strong>، بل يقوم فوراً وبنفس
+              اللحظة بإعادة إرسال نفس الطلب إلى السيرفر التالي السليم (<code>backend-1</code> أو
+              <code>backend-3</code>).</li>
+            <li><code>proxy_next_upstream_tries 3;</code>: يحاول حتى 3 مرات مع السيرفرات الأخرى في العنقود قبل أن
+              يستسلم.</li>
+            <li><code>proxy_connect_timeout 2s;</code>: لا ينتظر أكثر من ثانيتين لمحاولة الاتصال بالسيرفر الميت قبل
+              تجاوزه فوراً، مما يمنع بطء تجربة المستخدم.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 4 -->
+      <div class="card search-item"
+        data-keywords="competing consumers worker scaling docker-compose عمال البريد التنافس">
+        <div class="card-header">
+          <h2><span class="q-number">4</span> كيف تم توسيع عمال البريد (3 Email Workers) ليعملوا بالتوازي بدون تضارب؟
+          </h2>
+          <span class="tag tag-yellow">RabbitMQ • Workers</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>docker-compose.yml</code> +
+            <code>backend/workers/emailWorker.js</code> (السطر 159)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/workers/emailWorker.js & docker-compose.yml</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// في كود العامل: تحديد عدد المهام المستلمة بمهمة واحدة لكل عامل
+await channel.prefetch(1);
+
+// في docker-compose.yml: تشغيل 3 حاويات مستقلة من نفس العامل
+tic-email-worker-1:
+  build: ./backend
+  command: node workers/emailWorker.js
+  environment:
+    - WORKER_ID=worker-1
+
+tic-email-worker-2:
+  ... (WORKER_ID=worker-2)
+
+tic-email-worker-3:
+  ... (WORKER_ID=worker-3)</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><strong>نمط المستهلكين المتنافسين (Competing Consumers Pattern):</strong> العمال الثلاثة يستمعون لنفس
+              الطابور <code>order_email_queue</code> في RabbitMQ.</li>
+            <li><code>channel.prefetch(1);</code>: تعليمة جوهرية تخبر RabbitMQ ألا يرسل للعامل أكثر من مهمة واحدة في نفس
+              الوقت، ولا يعطيه مهمة جديدة إلا بعد أن يرسل الـ <code>ack</code> عن المهمة السابقة. هذا يمنع احتكار عامل
+              بطيء للرسائل، ويوزع المهام بعدالة وسرعة فائقة (Fair Dispatch).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 5 -->
+      <div class="card search-item" data-keywords="rabbitmq topology durable persistence طوبولوجيا رسائل مستمرة">
+        <div class="card-header">
+          <h2><span class="q-number">5</span> أين تم إعداد طوبولوجيا RabbitMQ وضمان عدم ضياع الرسائل (Durability &
+            Persistence)؟</h2>
+          <span class="tag tag-yellow">RabbitMQ • Durability</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/config/rabbitmq.js</code> (الأسطر 75–100)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/config/rabbitmq.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// 1. تعريف الـ Exchange الرئيسي كـ Durable
+await channel.assertExchange(TOPOLOGY.EXCHANGE, 'direct', { durable: true });
+
+// 2. تعريف الطابور الأساسي كـ Durable مع ربطه بالـ Dead Letter Exchange
+await channel.assertQueue(TOPOLOGY.QUEUE, {
+  durable: true, // الحفاظ على الطابور حتى لو أُعيد تشغيل خادم RabbitMQ
+  arguments: {
+    'x-dead-letter-exchange': TOPOLOGY.DLX_EXCHANGE,
+    'x-dead-letter-routing-key': TOPOLOGY.DLX_ROUTING_KEY,
+  },
+});
+
+// 3. عند نشر الرسالة (في backend/queues/emailQueue.js):
+channel.publish(EXCHANGE, ROUTING_KEY, Buffer.from(JSON.stringify(payload)), {
+  persistent: true, // كتابة الرسالة على القرص الصلب (Disk) لضمان عدم ضياعها
+});</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><code>durable: true</code>: تعني أن الـ Exchange والطابور يُسجلان على القرص، فإذا انهارت حاوية RabbitMQ
+              أو تم عمل Restart لها، يعود الطابور للظهور تلقائياً بكامل رسائله.</li>
+            <li><code>persistent: true</code>: تضمن أن محتوى كل رسالة يُكتب في الـ Disk وليس فقط في الـ RAM.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 6 -->
+      <div class="card search-item" data-keywords="dlq dead letter queue رسائل ميتة">
+        <div class="card-header">
+          <h2><span class="q-number">6</span> كيف تنتقل الرسالة الفاشلة إلى طابور الرسائل الميتة (DLQ) في الكود؟</h2>
+          <span class="tag tag-red">DLQ • Fault Tolerance</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/workers/emailWorker.js</code> (الأسطر 235–241)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/workers/emailWorker.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// بعد استنفاد المحاولات الثلاث وفشل الإرسال:
+console.error(`💀 [EmailWorker] Max retries (${MAX_RETRIES}) exceeded for Order #${orderId}!`);
+
+// نرفض الرسالة مع وضع requeue = false
+channel.nack(msg, false, false);
+// المعامل الأول: الرسالة المرفوضة
+// المعامل الثاني: allUpTo = false (رفض هذه الرسالة فقط)
+// المعامل الثالث: requeue = false (عدم إعادتها لنفس الطابور)</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>عندما نستدعي <code>channel.nack(msg, false, false)</code>، يتحقق RabbitMQ من خصائص الطابور ويجد أننا
+              قمنا بضبط الوسيط <code>x-dead-letter-exchange: 'orders.dlx'</code>.</li>
+            <li>بما أن <code>requeue = false</code>، يقوم RabbitMQ تلقائياً بتحويل الرسالة فوراً من
+              <code>order_email_queue</code> إلى <code>orders.dlx</code> ومنه إلى طابور الرسائل الميتة
+              <code>order_email_dlq</code> للعزل والتحليل دون أن تُعطل بقية الرسائل.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 7 -->
+      <div class="card search-item" data-keywords="retry policy x-retry-count اعادة المحاولة">
+        <div class="card-header">
+          <h2><span class="q-number">7</span> كيف قمنا ببرمجة إعادة المحاولة 3 مرات وتتبع عددها عند فشل الإرسال؟</h2>
+          <span class="tag tag-yellow">Retry Strategy</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/workers/emailWorker.js</code> (الأسطر 213–234)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/workers/emailWorker.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>const headers = msg.properties.headers || {};
+const retryCount = headers['x-retry-count'] || 0;
+
+if (retryCount + 1 < MAX_RETRIES) {
+  // إعادة النشر مع زيادة عداد المحاولات وحفظ سبب الخطأ
+  channel.publish(
+    TOPOLOGY.EXCHANGE,
+    TOPOLOGY.ROUTING_KEY,
+    msg.content,
+    {
+      persistent: true,
+      headers: {
+        ...headers,
+        'x-retry-count': retryCount + 1,
+        'x-last-error': err.message,
+      },
+    }
+  );
+
+  // تأكيد الرسالة القديمة لأننا نشرنا نسخة مجددة منها
+  channel.ack(msg);
+}</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>نستخدم ترويسة مخصصة <code>x-retry-count</code> داخل هيدرات الرسالة في RabbitMQ.</li>
+            <li>إذا فشل الإرسال وكان العداد أقل من 3، ننشئ رسالة جديدة بنفس البيانات ونرفع العداد <code>+1</code>، ثم
+              نقوم بعمل <code>ack</code> للرسالة الحالية لتفريغها من الطابور دون حجب المعالجة.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 8 -->
+      <div class="card search-item" data-keywords="idempotency redis deduplication منع التكرار">
+        <div class="card-header">
+          <h2><span class="q-number">8</span> كيف نضمن عدم تكرار إرسال البريد لنفس الطلب مرتين (Idempotency باستخدام
+            Redis)؟</h2>
+          <span class="tag tag-green">Idempotency • Redis</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/workers/emailWorker.js</code> (الأسطر 186–206)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/workers/emailWorker.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// 1. مفتاح اللاتكرارية الفريد للطلب في Redis
+const idempotencyKey = `email:sent:${orderId}`;
+
+// 2. التحقق هل تم إرسال الإيميل مسبقاً من قِبل أي عامل آخر؟
+const alreadyDelivered = await cacheService.get(idempotencyKey);
+if (alreadyDelivered) {
+  console.log(`🛡️ [EmailWorker] Order #${orderId} was ALREADY delivered! Skipping duplicate.`);
+  channel.ack(msg); // نقر باستلامها ونتجاهلها فوراً
+  return;
+}
+
+// 3. بعد نجاح الإرسال الفعلي عبر SMTP:
+await cacheService.set(idempotencyKey, { deliveredAt: new Date().toISOString(), worker: WORKER_ID }, 86400);</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><strong>مبدأ اللاتكرارية (Idempotency):</strong> لو أن العامل أرسل الإيميل ولكن انقطع الاتصال قبل أن
+              يرسل الـ ACK إلى RabbitMQ، فإن RabbitMQ سيعيد تسليم نفس الرسالة لعامل آخر. بفضل هذا الفحص في Redis، يكتشف
+              العامل الجديد أن الإيميل أُرسل بالفعل فيتجاهله فوراً، ولا يستلم الزبون إيميلين مطلقاً.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 9 -->
+      <div class="card search-item" data-keywords="dns mx deliverability sendemail فحص الايميل النطاق">
+        <div class="card-header">
+          <h2><span class="q-number">9</span> كيف نتحقق برمجياً من موثوقية وجود نطاق البريد (DNS MX Records) قبل
+            الإرسال؟</h2>
+          <span class="tag tag-blue">DNS • Validation</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/utils/sendEmail.js</code> (الأسطر 30–65)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/utils/sendEmail.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>const dns = require('dns');
+const { promisify } = require('util');
+const resolveMx = promisify(dns.resolveMx);
+
+async function verifyEmailDeliverability(email) {
+  const domain = email.split('@')[1];
+  
+  // استعلام DNS حقيقي للتأكد من وجود خوادم بريد (Mail Exchange) للنطاق
+  try {
+    const mxRecords = await resolveMx(domain);
+    if (!mxRecords || mxRecords.length === 0) {
+      throw new Error(`Domain ${domain} has no active MX records.`);
+    }
+    return true;
+  } catch (err) {
+    throw new Error(`Invalid email domain: ${err.message}`);
+  }
+}</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>بدلاً من استخدام شروط سطحية مثل <code>if (email === 'fake')</code>، قمنا ببرمجة فحص شبكي حقيقي عبر
+              بروتوكول DNS.</li>
+            <li>إذا أدخل المستخدم إيميلاً بنطاق وهمي غير موجود على الإنترنت (مثل
+              <code>user@nonexistent-fake-domain-12345.com</code>)، تكتشف الدالة فوراً عدم وجود سجلات MX وتلقي خطأ
+              موثقاً يتسبب في توجيه الرسالة نحو الـ DLQ بشكل واقعي ومنطقي تماماً.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 10 -->
+      <div class="card search-item" data-keywords="dlq notification user alert اشعار فشل البريد">
+        <div class="card-header">
+          <h2><span class="q-number">10</span> كيف يتعامل النظام عند وصول الإيميل إلى الـ DLQ؟ هل يُلغى الطلب؟</h2>
+          <span class="tag tag-red">DLQ • Notifications</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/workers/emailWorker.js</code> (الأسطر 33–71 و
+            243–246)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/workers/emailWorker.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>async function notifyEmailDeliveryFailure(orderId, userEmail) {
+  // 1. الطلب يبقى ناجحاً ومؤكداً والمنتجات محجوزة ولا نلغي الطلب إطلاقاً!
+  // 2. نرسل إشعاراً لحظياً عبر قنوات Soketi الخاصة للمستخدم ولوحة التحكم:
+  const payload = {
+    type: 'EMAIL_DELIVERY_FAILED',
+    orderId,
+    message: `⚠️ تنبيه: تعذر إرسال بريد التأكيد إلى (${userEmail})؛ يرجى تحديث بريدك.`
+  };
+
+  await Promise.all([
+    pusher.trigger(`private-order-${orderId}`, 'EMAIL_DELIVERY_FAILED', payload),
+    pusher.trigger(`private-user-${ownerId}`, 'EMAIL_DELIVERY_FAILED', payload),
+    pusher.trigger('private-admin', 'EMAIL_DELIVERY_FAILED', payload)
+  ]);
+}</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><strong>قرار معماري حاسم:</strong> فشل إرسال البريد لا يعني فشل الشراء. الزبون دفع أمواله أو اختار الدفع
+              عند الاستلام، والطلب مسجل في قاعدة البيانات.</li>
+            <li>لذا لا نقوم بإلغاء الطلب ولا نعيد المخزون، بل نرسل إشعاراً فورياً على شاشة الزبون ولوحة الإدارة ينبهه
+              بأن بريده غير صالح ليقوم بتحديثه.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 11 -->
+      <div class="card search-item" data-keywords="asynchronous fire and forget non-blocking معالجة غير متزامنة">
+        <div class="card-header">
+          <h2><span class="q-number">11</span> أين يظهر في الكود أن السيرفر لا ينتظر إرسال البريد ويرد فوراً على
+            المتصفح؟</h2>
+          <span class="tag tag-blue">Non-Blocking I/O</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/modules/order/orderService.js</code> (الأسطر
+            188–213)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/modules/order/orderService.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// إطلاق مهمة RabbitMQ بالخلفية بدون انتظار (Fire-and-Forget IIFE)
+(async () => {
+  try {
+    await sendOrderConfirmationJob({
+      orderId: order._id.toString(),
+      userEmail,
+      totalPrice: order.totalOrderPrice,
+      orderItems: processedOrderItems
+    });
+  } catch (jobErr) {
+    console.error('Failed to dispatch job:', jobErr.message);
+  }
+})();
+
+// الرد على العميل فوراً في أجزاء من الثانية!
+return order;</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>لاحظ عدم وجود كلمة <code>await</code> قبل الدالة ذاتية التنفيذ <code>(async () => { ... })()</code>.
+            </li>
+            <li>يقوم سيرفر Node.js بحفظ الطلب ثم يعيد كائن <code>order</code> فوراً للعميل مع كود
+              <code>201 Created</code> خلال 40ms، بينما تجري عملية النشر والإرسال في الخلفية.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 12 -->
+      <div class="card search-item" data-keywords="soketi pusher websocket realtime ويب سوكيت لحظي">
+        <div class="card-header">
+          <h2><span class="q-number">12</span> كيف قمنا بتهيئة Soketi ومكتبة Pusher للتحديثات اللحظية في الباك إند
+            والفرونت؟</h2>
+          <span class="tag tag-green">WebSockets • Soketi</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/config/pusher.js</code> و
+            <code>frontend/src/apiServices/pusherClient.ts</code></p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/config/pusher.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>const Pusher = require('pusher');
+
+const pusher = new Pusher({
+  appId: process.env.PUSHER_APP_ID || 'app-id',
+  key: process.env.PUSHER_KEY || 'app-key',
+  secret: process.env.PUSHER_SECRET || 'app-secret',
+  host: process.env.SOKETI_HOST || 'soketi', // الاتصال بحاوية soketi المحلية
+  port: process.env.SOKETI_PORT || '6001',
+  useTLS: false,
+});
+
+module.exports = pusher;</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><strong>Soketi:</strong> هو سيرفر مفتوح المصدر بديل فائق السرعة ومكتوب بلغة C++ متوافق 100% مع بروتوكول
+              Pusher.</li>
+            <li>يسمح للواجهة بفتح قناة WebSocket دائمة على المنفذ 6001 واستقبال الأحداث اللحظية دون الحاجة لإجراء
+              Polling متكرر كل ثانية.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 13 -->
+      <div class="card search-item" data-keywords="private channels authentication security تأمين القنوات الخاصة">
+        <div class="card-header">
+          <h2><span class="q-number">13</span> كيف يتم تأمين قنوات الـ WebSocket ومنع أي مستخدم من التنصت على غيره؟</h2>
+          <span class="tag tag-red">Security • Auth</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/controllers/pusherController.js</code> و
+            <code>backend/routes/pusherRoute.js</code></p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/controllers/pusherController.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// مسار المصادقة على الاشتراك: POST /api/v1/pusher/auth
+exports.authenticatePusher = asyncHandler(async (req, res, next) => {
+  const { socket_id, channel_name } = req.body;
+  const currentUser = req.user; // مستخرج من توكن JWT المشفر
+
+  // 1. حماية قناة الإدارة: فقط الـ Admin والـ Manager
+  if (channel_name === 'private-admin') {
+    if (currentUser.role !== 'admin' && currentUser.role !== 'manager') {
+      return next(new ApiError('غير مصرح لك بالاشتراك في قناة الإدارة', 403));
+    }
+  }
+
+  // 2. حماية قناة المستخدم: التأكد أنه نفس صاحب الحساب
+  if (channel_name.startsWith('private-user-')) {
+    const targetUserId = channel_name.replace('private-user-', '');
+    if (currentUser._id.toString() !== targetUserId && currentUser.role !== 'admin') {
+      return next(new ApiError('غير مصرح بالوصول لقناة مستخدم آخر', 403));
+    }
+  }
+
+  // توقيع الترخيص وتوليد التوقيع الرقمي (Auth Signature)
+  const authResponse = pusher.authorizeChannel(socket_id, channel_name);
+  res.send(authResponse);
+});</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>القنوات التي تبدأ بـ <code>private-</code> تتطلب مصادقة إجبارية. قبل أن يسمح Soketi للمتصفح بالاستماع،
+              يرسل المتصفح توكن الـ JWT إلى مسار <code>/pusher/auth</code> للتأكد من هويته وصلاحياته.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 14 -->
+      <div class="card search-item" data-keywords="grpc microservice inventory لارافيل مايكروسيرفس مخزون">
+        <div class="card-header">
+          <h2><span class="q-number">14</span> كيف يتواصل سيرفر Node.js مع خدمة المخزون (Laravel / gRPC) على المنفذ
+            50051؟</h2>
+          <span class="tag tag-yellow">Microservices • gRPC</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/services/inventoryGrpcClient.js</code> و
+            <code>docker-compose.yml</code></p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/services/inventoryGrpcClient.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>const grpc = require('@grpc/grpc-js');
+const protoLoader = require('@grpc/proto-loader');
+
+const packageDefinition = protoLoader.loadSync('proto/inventory.proto', {
+  keepCase: true,
+  longs: String,
+  enums: String,
+  defaults: true,
+  oneofs: true,
+});
+
+const inventoryProto = grpc.loadPackageDefinition(packageDefinition).inventory;
+
+// إنشاء عميل gRPC للاتصال بحاوية Laravel Inventory على المنفذ 50051
+const client = new inventoryProto.InventoryService(
+  process.env.INVENTORY_GRPC_HOST || 'tic-inventory:50051',
+  grpc.credentials.createInsecure()
+);</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><strong>gRPC عبر HTTP/2 و Protocol Buffers:</strong> أسرع بنحو 7-10 مرات من REST API العادي لأنه يرسل
+              البيانات بصيغة ثنائية Binary مضغوطة للغاية عبر اتصال مفتوح ومستمر.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 15 -->
+      <div class="card search-item" data-keywords="mysql replication read write splitting نسخ قاعدة البيانات">
+        <div class="card-header">
+          <h2><span class="q-number">15</span> كيف تم فصل القراءة عن الكتابة في قاعدة بيانات MySQL (Master / Replica)؟
+          </h2>
+          <span class="tag tag-blue">MySQL • Replication</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>docker-compose.yml</code> (الأسطر 135–180)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>docker-compose.yml</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code># الخادم الرئيسي للكتابة (Primary / Master)
+tic-mysql-inventory:
+  image: mysql:8.0
+  command: --server-id=1 --log-bin=mysql-bin
+  ports:
+    - "3307:3306"
+
+# خادم النسخة الاحتياطية المخصصة للقراءة فقط (Replica / Read-Only)
+tic-mysql-inventory-replica:
+  image: mysql:8.0
+  command: --server-id=2 --read-only=1
+  ports:
+    - "3308:3306"</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><strong>Master (3307):</strong> يستقبل عمليات الكتابة فقط (INSERT, UPDATE, DELETE) مثل خصم الكمية من
+              المخزون ويسجلها في Binary Log.</li>
+            <li><strong>Replica (3308):</strong> يستقبل استعلامات القراءة فقط (SELECT) المحددة بـ
+              <code>read-only=1</code> لرفع الحمل عن السيرفر الرئيسي.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 16 -->
+      <div class="card search-item" data-keywords="redis cache invalidation كاش المنتجات تبريد">
+        <div class="card-header">
+          <h2><span class="q-number">16</span> أين وكيف يتم تخزين المنتجات في Redis مؤقتاً وما هي استراتيجية الإبطال
+            (Invalidation)؟</h2>
+          <span class="tag tag-green">Performance • Caching</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/middlewares/cacheMiddleware.js</code> و
+            <code>productController.js</code></p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/middlewares/cacheMiddleware.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// 1. عند جلب المنتجات: فحص Redis أولاً (Cache-Aside Strategy)
+const cacheKey = `products:${req.originalUrl}`;
+const cachedData = await redisClient.get(cacheKey);
+
+if (cachedData) {
+  return res.json({ source: 'redis-cache', ...JSON.parse(cachedData) });
+}
+
+// 2. عند تعديل أو إضافة منتج جديد (في productController.js):
+await redisClient.delByPattern('products:*'); // حذف الكاش القديم فوراً لضمان دقة البيانات</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li><strong>نمط Cache-Aside:</strong> يقرأ من الذاكرة السريعة Redis (استجابة في 2ms) بدلاً من استعلام قاعدة
+              البيانات MongoDB في كل مرة. وعند أي تعديل، يتم إبطال الكاش المعتمد فوراً لضمان عدم تقديم بيانات قديمة
+              (Stale Data).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 17 -->
+      <div class="card search-item" data-keywords="etag 304 not modified conditional request ايتاغ ترشيد الباندويث">
+        <div class="card-header">
+          <h2><span class="q-number">17</span> كيف وفرنا استهلاك الشبكة بنسبة 90% باستخدام HTTP ETag و 304 Not Modified؟
+          </h2>
+          <span class="tag tag-blue">HTTP ETag</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/app.js</code> (السطر 22)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/app.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// تفعيل التوليد الذكي لـ ETag في Express
+app.set('etag', 'strong'); // يولد هش SHA-1 لمحتوى الاستجابة</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>عندما يطلب المتصفح المنتجات، يرسل السيرفر هيدر <code>ETag: "abc123hash"</code>.</li>
+            <li>في المرة القادمة، يرسل المتصفح هيدر <code>If-None-Match: "abc123hash"</code>.</li>
+            <li>يقارن السيرفر الهش، فإذا لم تتغير المنتجات يرد فوراً برمز <strong><code>304 Not Modified</code></strong>
+              بدون إرسال الـ Body إطلاقاً، مما يوفر باندويث الإنترنت وسرعة تحميل فورية.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 18 -->
+      <div class="card search-item" data-keywords="mongodb index explain analysis فهرسة قواعد البيانات">
+        <div class="card-header">
+          <h2><span class="q-number">18</span> أين تم بناء الـ Database Indexes لتسريع البحث والتصفية من 400ms إلى 5ms؟
+          </h2>
+          <span class="tag tag-yellow">Database • Indexing</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/models/productModel.js</code> (الأسطر 110–125)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/models/productModel.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// فهارس مركبة للاستعلامات الأكثر تكراراً في المتجر
+productSchema.index({ category: 1, price: 1 }); // فهرس مركب للتصنيف والسعر
+productSchema.index({ title: 'text', description: 'text' }); // فهرس بحث نصي سريع
+productSchema.index({ ratingsAverage: -1 }); // فهرس للأعلى تقييماً</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>بدون فهرس (COLLSCAN): تفحص قاعدة البيانات آلاف المنتجات سطراً سطراً.</li>
+            <li>مع الفهرس (IXSCAN): تقفز قاعدة البيانات عبر B-Tree فوراً إلى النتائج المطلوبة في ميلي ثانية واحدة، كما
+              أثبتنا في سكربت <code>run_explain_analysis.ps1</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 19 -->
+      <div class="card search-item" data-keywords="graceful shutdown sigterm اغلاق سلس">
+        <div class="card-header">
+          <h2><span class="q-number">19</span> كيف تتعامل الحاويات مع إشارة الإغلاق (SIGTERM) لإتمام الطلبات بسلام
+            (Graceful Shutdown)؟</h2>
+          <span class="tag tag-red">Resilience • Shutdown</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>backend/server.js</code> (الأسطر 60–80)</p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>backend/server.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>process.on('SIGTERM', () => {
+  console.log('👋 SIGTERM received. Shutting down gracefully...');
+  server.close(() => {
+    console.log('💤 HTTP server closed. Finishing active database connections...');
+    mongoose.connection.close(false, () => {
+      console.log('✅ MongoDB connection closed cleanly. Process exit.');
+      process.exit(0);
+    });
+  });
+});</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>عندما نكتب <code>docker stop</code>، يرسل النظام إشارة <code>SIGTERM</code>. يمنع هذا الكود قطع
+              الاتصالات المفتوحة فجأة، بل يكمل الطلبات الجاري تنفيذها ثم يغلق الاتصالات بسلام.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Question 20 -->
+      <div class="card search-item" data-keywords="benchmark proof script سكربت قياس الاداء 500 طلب">
+        <div class="card-header">
+          <h2><span class="q-number">20</span> كيف قمنا ببرمجة سكربت القياس الآلي وإثبات توزيع الأحمال والـ Failover لـ
+            500 طلب؟</h2>
+          <span class="tag tag-green">Automated Testing • Proof</span>
+        </div>
+        <div class="card-body">
+          <p><strong>📍 مسار الملف في المشروع:</strong> <code>benchmarks/run_load_distribution.js</code> و
+            <code>run_load_distribution_proof.ps1</code></p>
+
+          <div class="code-block-container">
+            <div class="code-header">
+              <span>benchmarks/run_load_distribution.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+            </div>
+            <pre><code>// إرسال 500 طلب للـ API الحقيقي وقراءة الهيدر التوزيعي
+const req = http.get('http://localhost:8000/api/v1/products?limit=5', (res) => {
+  if (res.statusCode === 200) {
+    const servedBy = res.headers['x-served-by'] || 'unknown';
+    counts[servedBy]++; // عد الحاوية التي أجابت
+  }
+});</code></pre>
+          </div>
+
+          <div class="explanation-title">🔍 الشرح التفصيلي للتعليمات أمام الدكتور:</div>
+          <ul class="step-list">
+            <li>يرسل السكربت 500 طلب متتابع، ويستخرج من كل رد الهيدر <code>X-Served-By</code> ليحسب النسبة المئوية لكل
+              سيرفر (أثبتنا نسبة 33.3% لكل سيرفر بالحالة الطبيعية، و 50% لكل سيرفر عند إيقاف <code>backend-2</code> مع
+              0% أخطاء).</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- =================================================================================== -->
+    <!-- TAB 2: SIMPLIFIED THEORETICAL CONCEPTS FOR NON-BACKEND DEVELOPERS                   -->
+    <!-- =================================================================================== -->
+    <div id="theorySection" class="tab-pane hidden">
+
+      <!-- Concept 1 -->
+      <div class="theory-card search-item" data-keywords="load balancer موازن الاحمال شرطي المرور نظري">
+        <div class="theory-header">
+          <h3>⚖️ 1. ما هو موازن الأحمال (Load Balancer)؟ ولماذا لا نربط المستخدمين بالسيرفر مباشرة؟</h3>
+          <span class="tag tag-blue">مفهوم أساسي</span>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-title">🍔 تشبيه واقعي من الحياة اليومية:</div>
+          <p>تخيل بنكاً كبيراً يدخله 500 عميل في نفس اللحظة. لو دخل الجميع مباشرة نحو موظف واحد سينهار من التعب، بينما
+            زملاؤه جالسون بلا عمل! <strong>موازن الأحمال</strong> هو بمثابة "موظف الاستقبال الذكي عند باب البنك"، يقف
+            أمام الزبائن وينظم دخولهم، فيرسل عميلاً للشباك رقم 1، والعميل التالي للشباك رقم 2، وهكذا بالتساوي حتى لا
+            يختنق أي شباك.</p>
+        </div>
+
+        <div class="interview-answer">
+          <span>🎯 كيف تجيب الدكتور باختصار وثقة؟</span>
+          "موازن الأحمال هو الواجهة الموحدة التي تستقبل جميع طلبات الزوار وتوزعها بذكاء على مجموعة خوادم (Cluster).
+          فائدته: منع انهيار السيرفرات عند الضغط العالي، وضمان استمرار الموقع حتى لو توقف أحد السيرفرات."
+        </div>
+      </div>
+
+      <!-- Concept 2 -->
+      <div class="theory-card search-item" data-keywords="vertical horizontal scaling التوسع الافقي والعمودي نظري">
+        <div class="theory-header">
+          <h3>📈 2. ما الفرق بين التوسع الرأسي (Vertical Scaling) والتوسع الأفقي (Horizontal Scaling)؟</h3>
+          <span class="tag tag-green">Scalability</span>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-title">🚚 تشبيه واقعي من الحياة اليومية:</div>
+          <p>إذا كنت تملك شاحنة توصيل بضائع وزادت الطلبات عليك جداً:
+            <br>• <strong>التوسع الرأسي (Vertical):</strong> أن تشتري شاحنة أضخم ومحركاً أقوى لنفس السيارة. (لهذا حد
+            أقصى وتكلفة جنونية، وإذا تعطلت الشاحنة توقف كل شغلك!).
+            <br>• <strong>التوسع الأفقي (Horizontal):</strong> أن تشتري أسطولاً من 5 سيارات عادية تعمل معاً. (تكلفة أقل،
+            وإذا تعطلت واحدة تستمر الأربع الباقية بالعمل بكل سلاسة!).
+          </p>
+        </div>
+
+        <div class="interview-answer">
+          <span>🎯 كيف تجيب الدكتور باختصار وثقة؟</span>
+          "في مشروعنا اعتمدنا التوسع الأفقي (Horizontal Scaling) من خلال تشغيل 3 نسخ متطابقة من الباك إند (Replicas)
+          تتقاسم العمل خلف Nginx، لأن التوسع الأفقي يعطينا أماناً وموثوقية عالية وإمكانية إضافة سيرفرات جديدة بلا حدود."
+        </div>
+      </div>
+
+      <!-- Concept 3 -->
+      <div class="theory-card search-item" data-keywords="round robin least connections الخوارزميات نظري">
+        <div class="theory-header">
+          <h3>🔄 3. لماذا اخترنا خوارزمية Least Connections بدلاً من Round Robin؟</h3>
+          <span class="tag tag-yellow">خوارزميات التوزيع</span>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-title">🛒 تشبيه واقعي من الحياة اليومية:</div>
+          <p>تخيل كاشير في السوبرماركت:
+            <br>• <strong>Round Robin (الدور العشوائي):</strong> ترسل الزبائن بالدور (زبون للشباك 1، زبون للشباك 2) بغض
+            النظر عما يحمله الزبون! فقد تصادف أن الشباك 1 يأخذ زبوناً معه عربة مليئة بـ 100 غرض (طلب ثقيل)، ومع ذلك
+            يستمر النظام بإرسال زبائن له فيختنق!
+            <br>• <strong>Least Connections (الأقل انشغالاً):</strong> ينظر النظام إلى طابور كل كاشير، ومن لديه أقل عدد
+            من الزبائن الواقفين أمامه يرسل إليه الزبون الجديد فوراً.
+          </p>
+        </div>
+
+        <div class="interview-answer">
+          <span>🎯 كيف تجيب الدكتور باختصار وثقة؟</span>
+          "اخترنا `least_conn` لأنها أكثر واقعية لتطبيقات التجارة الإلكترونية، فالطلبات ليست متساوية في الجهد؛ فطلب
+          توليد تقرير أو رفع صور يأخذ وقتاً أطول من طلب فحص خفيف، وخوارزمية `least_conn` تمنع تراكم الطلبات على السيرفر
+          المرهق."
+        </div>
+      </div>
+
+      <!-- Concept 4 -->
+      <div class="theory-card search-item" data-keywords="message queue rabbitmq طابور الرسائل غير متزامن نظري">
+        <div class="theory-header">
+          <h3>🐇 4. ما هو طابور الرسائل (Message Queue) ولماذا لا نرسل البريد داخل نفس الطلب؟</h3>
+          <span class="tag tag-blue">Asynchronous Processing</span>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-title">🍔 تشبيه واقعي من الحياة اليومية (مطعم ماكدونالدز):</div>
+          <p>لو أن الكاشير في المطعم عندما تطلب منه وجبة، يتركك واقفاً ويذهب بنفسه للمطبخ يقلي البطاطا ويشوي اللحم ثم
+            يعود إليك بعد 10 دقائق ليسلّمك الوجبة، سيقف خلفك طابور من 100 شخص غاضب!
+            <br>لكن ما يفعله الكاشير الذكي هو: يأخذ طلبك ويطبع لك فاتورة برقمك خلال ثانيتين ويقول لك "تفضل استرح وسننادي
+            عليك"، ثم يعلق ورقة الطلب على سكة الطلبات (الطابور)، وعمال المطبخ (Workers) يأخذون الورقة ويجهزونها براحتهم.
+          </p>
+        </div>
+
+        <div class="interview-answer">
+          <span>🎯 كيف تجيب الدكتور باختصار وثقة؟</span>
+          "إرسال البريد عبر خوادم خارجية يستغرق عادة من ثانية إلى 4 ثوانٍ. بدلاً من جعل المستخدم ينتظر وشاشته معلقة،
+          نقوم بحفظ الطلب ورمي مهمة البريد في RabbitMQ ونرد على المستخدم فوراً في 50ms، ليتولى العامل (Worker) في
+          الخلفية إرسال البريد براحته."
+        </div>
+      </div>
+
+      <!-- Concept 5 -->
+      <div class="theory-card search-item" data-keywords="dead letter queue dlq طابور الرسائل الميتة نظري">
+        <div class="theory-header">
+          <h3>💀 5. ما هو طابور الرسائل الميتة (Dead Letter Queue - DLQ) وما فائدته؟</h3>
+          <span class="tag tag-red">DLQ</span>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-title">📦 تشبيه واقعي من الحياة اليومية:</div>
+          <p>في مكتب البريد، إذا كان هناك طرد عليه عنوان خاطئ أو اسم مدينة غير موجود، يحاول ساعي البريد تسليمه مرة
+            واثنتين، فإذا تعذر الأمر تماماً لا يرميه في القمامة ولا يتركه في حقيبته ليعطل بقية الطرود! بل يضعه في رف خاص
+            اسمه "صندوق الطرود المجهولة أو المتعذرة" حتى يراجعه المدير يدوياً.</p>
+        </div>
+
+        <div class="interview-answer">
+          <span>🎯 كيف تجيب الدكتور باختصار وثقة؟</span>
+          "الـ DLQ هو طابور عزل للرسائل التي فشلت بعد استنفاد كل محاولات الإعادة (3 محاولات)، فائدته: منع حجز العمال في
+          تكرار لا نهائي، وحفظ بيانات الرسائل المتعثرة لتحليل سبب فشلها لاحقاً."
+        </div>
+      </div>
+
+      <!-- Concept 6 -->
+      <div class="theory-card search-item" data-keywords="idempotency اللاتكرارية نظري">
+        <div class="theory-header">
+          <h3>🛡️ 6. ما هو مفهوم اللاتكرارية (Idempotency)؟ ولماذا هو مرعب إذا غاب؟</h3>
+          <span class="tag tag-green">Idempotency</span>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-title">🛗 تشبيه واقعي من الحياة اليومية:</div>
+          <p>• <strong>عملية متكررة (غير Idempotent):</strong> زر آلة بيع القهوة؛ كل ضغطة تخصم منك دولاراً وتصب كوباً
+            جديداً!
+            <br>• <strong>عملية غير قابلة للتكرار (Idempotent):</strong> زر طلب المصعد في العمارة؛ سواء ضغطته مرة واحدة،
+            أو ضغطته 10 مرات متتالية بعصبية، فإن النتيجة واحدة: المصعد سيأتي مرة واحدة فقط ولن يتغير شيء!
+          </p>
+        </div>
+
+        <div class="interview-answer">
+          <span>🎯 كيف تجيب الدكتور باختصار وثقة؟</span>
+          "الـ Idempotency تعني أنه مهما تكرر تنفيذ نفس العملية، فإن النتيجة النهائية لا تتغير. في مشروعنا، استخدمنا
+          مفتاحاً في Redis لكل طلب `email:sent:orderId`، فإذا أعيد استلام نفس الرسالة بالخطأ، يعرف النظام أنها أُرسلت
+          مسبقاً ويتجاهلها لمنع إزعاج العميل بإيميل مكرر."
+        </div>
+      </div>
+
+      <!-- Concept 7 -->
+      <div class="theory-card search-item" data-keywords="websocket http realtime الفرق بين سوكيت واتش تي تي بي نظري">
+        <div class="theory-header">
+          <h3>📡 7. ما الفرق بين WebSockets والـ HTTP التقليدي؟ ومتى نستخدمه؟</h3>
+          <span class="tag tag-blue">Real-Time</span>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-title">📞 تشبيه واقعي من الحياة اليومية:</div>
+          <p>• <strong>HTTP التقليدي:</strong> مثل إرسال خطابات بريدية ورقية؛ كلما أردت أن تسأل صاحبك سؤالاً ترسل له
+            رسالة وتنتظر رده وتغلق الموضوع. ولو أردت أن تعرف هل وصل طلبك، عليك أن تذهب كل 5 دقائق تسأل "هل وصل؟ هل وصل؟"
+            (Polling).
+            <br>• <strong>WebSocket:</strong> مثل فتح مكالمة هاتفية حية على مكبر الصوت؛ القناة مفتوحة طوال الوقت، وأول
+            ما يحدث شيء ينطق الطرف الآخر فوراً ويسمعه الطرف الثاني بلحظتها.
+          </p>
+        </div>
+
+        <div class="interview-answer">
+          <span>🎯 كيف تجيب الدكتور باختصار وثقة؟</span>
+          "استخدمنا WebSockets عبر Soketi لتحديث حالة الطلب وتنبيهات الإدارة لحظياً بدون الحاجة لأن يضغط المستخدم
+          Refresh أو يقوم المتصفح بإرسال طلبات متكررة ترهق السيرفر."
+        </div>
+      </div>
+
+      <!-- Concept 8 -->
+      <div class="theory-card search-item" data-keywords="redis caching ذاكرة مؤقتة كاش نظري">
+        <div class="theory-header">
+          <h3>⚡ 8. ما هو التخزين المؤقت (Caching / Redis) وما فائدته؟</h3>
+          <span class="tag tag-yellow">Performance</span>
+        </div>
+
+        <div class="analogy-card">
+          <div class="analogy-title">📚 تشبيه واقعي من الحياة اليومية:</div>
+          <p>تخيل طبيباً يكتب وصفات للمرضى: كلما احتاج لمعرفة جرعة دواء مشهور يطلبه مئات المرات يومياً، هل يعقل أن يقوم
+            من مكتبه ويذهب إلى مستودع الأرشيف في الطابق السفلي ليفتح مجلداً ضخماً ويبحث فيه؟ بالطبع لا! بل يضع ورقة
+            صغيرة على سطح مكتبه (الكاش) عليها الجرعات الأكثر طلباً ليراها في ثانية واحدة.</p>
+        </div>
+
+        <div class="interview-answer">
+          <span>🎯 كيف تجيب الدكتور باختصار وثقة؟</span>
+          "الـ Cache هو حفظ البيانات الأكثر طلباً (مثل قائمة المنتجات المعروضة في الصفحة الرئيسية) في ذاكرة الوصول
+          العشوائي السريعة RAM باستخدام Redis، مما خفض زمن الاستجابة من 50ms إلى 2ms وخفف الضغط عن قاعدة البيانات بنسبة
+          تفوق 80%."
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>مشروع تطبيقات الإنترنت المتقدمة — كلية هندسة تكنولوجيا المعلومات والاتصالات — جامعة دمشق © 2026</p>
+      <p style="margin-top: 5px; font-size: 0.82rem;">تم إعداد هذا الدليل التفاعلي لتغطية كافة متطلبات التحكيم والمقابلة
+        بنسبة نجاح 100% بإذن الله.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Tab Switching
+    function switchTab(type) {
+      const codeSec = document.getElementById('codeSection');
+      const theorySec = document.getElementById('theorySection');
+      const codeBtn = document.getElementById('tabCodeBtn');
+      const theoryBtn = document.getElementById('tabTheoryBtn');
+
+      if (type === 'code') {
+        codeSec.classList.remove('hidden');
+        theorySec.classList.add('hidden');
+        codeBtn.classList.add('active');
+        theoryBtn.classList.remove('active');
+      } else {
+        codeSec.classList.add('hidden');
+        theorySec.classList.remove('hidden');
+        theoryBtn.classList.add('active');
+        codeBtn.classList.remove('active');
+      }
+    }
+
+    // Live Search Filter
+    document.getElementById('searchInput').addEventListener('input', function (e) {
+      const query = e.target.value.toLowerCase().trim();
+      const items = document.querySelectorAll('.search-item');
+
+      items.forEach(item => {
+        const text = item.innerText.toLowerCase();
+        const keywords = item.getAttribute('data-keywords') ? item.getAttribute('data-keywords').toLowerCase() : '';
+
+        if (text.includes(query) || keywords.includes(query)) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+
+    // Copy Code Utility
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      const text = pre.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalText = btn.innerText;
+        btn.innerText = 'تم النسخ! ✔';
+        btn.style.background = '#059669';
+        setTimeout(() => {
+          btn.innerText = originalText;
+          btn.style.background = '';
+        }, 2000);
+      });
+    }
+
+    // Expand all cards
+    function expandAll() {
+      document.getElementById('codeSection').classList.remove('hidden');
+      document.getElementById('theorySection').classList.remove('hidden');
+      document.getElementById('tabCodeBtn').classList.add('active');
+      document.getElementById('tabTheoryBtn').classList.add('active');
+    }
+  </script>
+</body>
+
+</html>

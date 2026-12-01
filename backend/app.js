@@ -4,6 +4,7 @@ const morgan = require('morgan');
 const cors = require('cors');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
+const RedisRateLimitStore = require('./utils/redisRateLimitStore');
 const hpp = require('hpp');
 const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
@@ -13,6 +14,7 @@ const langMiddleware = require('./middlewares/langMiddleware');
  const ApiError = require('./utils/apiError');
  const globalError = require('./middlewares/errorMiddleware');
  const { getHealthStatus } = require("./modules/health/healthService");
+ const { register, metricsMiddleware } = require("./config/metrics");
 
 // Winston Logging Middlewares
 const correlationId = require("./middlewares/correlationId");
@@ -20,6 +22,9 @@ const requestLogger = require("./middlewares/requestLogger");
 const errorLogger = require("./middlewares/errorLogger");
 
 const app = express();
+
+// Trust Nginx reverse proxy headers (X-Forwarded-For / X-Real-IP)
+app.set('trust proxy', 1);
 
 // ------------------------------------------------------
 // Server Instance Identification Header (Horizontal Scaling Proof)
@@ -69,7 +74,7 @@ app.use(express.json({ limit: '20kb' }));
 // Safe static uploads setup (Skipped on Vercel to prevent EROFS errors)
 if (!process.env.VERCEL) {
   app.use(express.static(path.join(__dirname, 'uploads')));
-  app.use("/uploads", express.static("uploads"));
+  app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 }
 // Cookie parser
 app.use(cookieParser());
@@ -77,18 +82,24 @@ app.use(cookieParser());
 // Add Correlation ID FIRST
 app.use(correlationId);
 
-// Log every request (Winston)
+// Prometheus Metrics Collection
+app.use(metricsMiddleware);
+
+// Log every request (Structured JSON via Winston)
 app.use(requestLogger);
 
-// Morgan (development only)
-if (process.env.NODE_ENV === 'development') {
+// Optional plain-text Morgan (disabled by default so Docker logs stay pure JSON)
+if (process.env.ENABLE_MORGAN === 'true') {
   app.use(morgan('dev'));
 }
 
-// Rate limiting
+// Distributed Rate Limiting via Shared Redis (Unified across all 3 backend replicas)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 50000, // Elevated for high-concurrency load testing
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: new RedisRateLimitStore({ prefix: 'rl:api:' }),
   message: 'Too many requests from this IP, please try again later',
 });
 app.use('/api', limiter);
@@ -114,6 +125,14 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Mount routes
 // ------------------------------------------------------
 mountRoutes(app);
+
+// ------------------------------------------------------
+// Prometheus Metrics Endpoint
+// ------------------------------------------------------
+app.get("/metrics", async (req, res) => {
+  res.setHeader("Content-Type", register.contentType);
+  res.end(await register.metrics());
+});
 
 // ------------------------------------------------------
 // Health Check Endpoint (Real-time DB / Redis / RabbitMQ Status)

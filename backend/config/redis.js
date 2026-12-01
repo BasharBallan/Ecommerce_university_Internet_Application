@@ -42,10 +42,12 @@ if (useLocalRedis || !url || !token) {
     set: async (key, val, options) => {
       try {
         const str = typeof val === "string" ? val : JSON.stringify(val);
-        if (options && options.ex) {
-          return await localClient.set(key, str, { EX: options.ex });
-        }
-        return await localClient.set(key, str);
+        const setOpts = {};
+        if (options && options.ex) setOpts.EX = options.ex;
+        if (options && options.nx) setOpts.NX = true;
+        return Object.keys(setOpts).length > 0
+          ? await localClient.set(key, str, setOpts)
+          : await localClient.set(key, str);
       } catch (err) {
         return null;
       }
@@ -64,6 +66,46 @@ if (useLocalRedis || !url || !token) {
         return [];
       }
     },
+    incr: async (key) => {
+      try {
+        return await localClient.incr(key);
+      } catch (err) {
+        return null;
+      }
+    },
+    decr: async (key) => {
+      try {
+        return await localClient.decr(key);
+      } catch (err) {
+        return null;
+      }
+    },
+    pTTL: async (key) => {
+      try {
+        return await localClient.pTTL(key);
+      } catch (err) {
+        return -1;
+      }
+    },
+    rateLimitIncrement: async (key, windowMs) => {
+      const luaScript = `
+        local totalHits = redis.call("INCR", KEYS[1])
+        local timeToExpire = redis.call("PTTL", KEYS[1])
+        if timeToExpire <= 0 or totalHits == 1 then
+          redis.call("PEXPIRE", KEYS[1], tonumber(ARGV[1]))
+          timeToExpire = tonumber(ARGV[1])
+        end
+        return { totalHits, timeToExpire }
+      `;
+      const result = await localClient.eval(luaScript, {
+        keys: [key],
+        arguments: [String(windowMs)],
+      });
+      return {
+        totalHits: Number(result[0]),
+        ttlMs: Math.max(0, Number(result[1])),
+      };
+    },
     ping: async () => localClient.ping(),
   };
 } else {
@@ -73,6 +115,15 @@ if (useLocalRedis || !url || !token) {
     url: url,
     token: token,
   });
+  client.rateLimitIncrement = async (key, windowMs) => {
+    const totalHits = Number(await client.incr(key));
+    let ttlMs = Number(await client.pttl(key));
+    if (ttlMs <= 0 || totalHits === 1) {
+      await client.pexpire(key, windowMs);
+      ttlMs = windowMs;
+    }
+    return { totalHits, ttlMs: Math.max(0, ttlMs) };
+  };
   client.ping().then(() => {
     console.log("📦 Cloud Upstash Redis connected successfully via REST!");
   }).catch((err) => {

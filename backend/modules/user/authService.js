@@ -483,6 +483,8 @@ exports.AdminSignup = asyncHandler(async (req, res, next) => {
 
   exports.setRefreshTokenCookie(res, refreshToken);
 
+  adminUser.password = undefined;
+
   res.status(201).json({
     status: "success",
     message: getMessage("admin_signup_success", req.lang),
@@ -1415,7 +1417,7 @@ module.exports.setRefreshTokenCookie(res, refreshToken);
   logger.info("Google OAuth flow completed successfully", {
     meta: {
       userId: user._id,
-      redirect: `${process.env.CLIENT_URL}/oauth-success?token=${accessToken}`,
+      redirect: `${process.env.CLIENT_URL}/oauth-success`,
       correlationId: req.correlationId
     }
   });

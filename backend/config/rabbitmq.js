@@ -1,4 +1,5 @@
 const amqp = require('amqplib');
+const logger = require('../utils/logger');
 
 let connection = null;
 let channel = null;
@@ -35,14 +36,14 @@ async function connectRabbitMQ() {
     channel = await connection.createChannel();
 
     connection.on('error', (err) => {
-      console.error('❌ [RabbitMQ] Connection error:', err.message);
+      logger.error('RabbitMQ connection error', { error: err.message });
       channel = null;
       connection = null;
     });
 
     connection.on('close', () => {
       if (process.env.NODE_ENV !== 'test') {
-        console.warn('⚠️ [RabbitMQ] Connection closed');
+        logger.warn('RabbitMQ connection closed');
       }
       channel = null;
       connection = null;
@@ -64,10 +65,10 @@ async function connectRabbitMQ() {
     });
     await channel.bindQueue(TOPOLOGY.QUEUE, TOPOLOGY.EXCHANGE, TOPOLOGY.ROUTING_KEY);
 
-    console.log('⚡ [RabbitMQ] Connected & Topology Initialized (DLX & DLQ Ready)');
+    logger.info('RabbitMQ connected & topology ready (DLX & DLQ)');
     return channel;
   } catch (err) {
-    console.error('❌ [RabbitMQ] Failed to connect to:', url, err.message);
+    logger.error('RabbitMQ failed to connect', { error: err.message });
     throw err;
   }
 }

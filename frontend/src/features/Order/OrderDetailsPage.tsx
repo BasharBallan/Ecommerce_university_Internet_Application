@@ -82,7 +82,7 @@ export default function OrderDetailsPage() {
       if (String(payload.orderId) === String(orderId)) {
         queryClient.invalidateQueries({ queryKey: ["order", orderId] });
         if (payload.subType === "EMAIL_DELIVERY_FAILED" || payload.message?.includes("تعذر") || payload.message?.includes("مشكلة")) {
-          setRealtimeAlert(`⚠️ تنبيه: هناك مشكلة في بريدك الإلكتروني (${payload.userEmail || ""}) لم نستطع إيجاده وإرسال البريد إليه؛ تم إلغاء الطلب واسترجاع الكمية المحجوزة للمستودع.`);
+          setRealtimeAlert(payload.message || `⚠️ تنبيه: تعذّر إرسال بريد التأكيد إلى (${payload.userEmail || ""})؛ طلبك ما زال قائماً ولكن يرجى تحديث بريدك الإلكتروني.`);
         } else {
           setRealtimeAlert(`⚡ Live Update: Order status changed to "${payload.orderStatus}"`);
         }
@@ -92,7 +92,7 @@ export default function OrderDetailsPage() {
     orderChannel.bind("EMAIL_DELIVERY_FAILED", (payload: any) => {
       console.log("⚠️ [Soketi/Customer] Email delivery failure received:", payload);
       queryClient.invalidateQueries({ queryKey: ["order", orderId] });
-      setRealtimeAlert(payload.message || "⚠️ تنبيه: هناك مشكلة في بريدك الإلكتروني لم نستطع إيجاده وإرسال البريد إليه؛ تم إلغاء الطلب واسترجاع الكميات.");
+      setRealtimeAlert(payload.message || "⚠️ تنبيه: تعذّر إرسال بريد التأكيد إلى بريدك الإلكتروني؛ طلبك ما زال قائماً ولكن يرجى تحديث عنوان بريدك.");
     });
 
     orderChannel.bind("pusher:subscription_error", (status: any) => {

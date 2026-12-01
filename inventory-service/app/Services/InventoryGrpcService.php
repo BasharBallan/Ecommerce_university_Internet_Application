@@ -21,6 +21,18 @@ use Spiral\RoadRunner\GRPC\ContextInterface;
 class InventoryGrpcService implements InventoryServiceInterface
 {
     /**
+     * Extract Correlation ID from gRPC incoming metadata for end-to-end distributed tracing.
+     */
+    private function getCorrelationId(ContextInterface $ctx): string
+    {
+        $raw = $ctx->getValue('x-correlation-id');
+        if (is_array($raw)) {
+            return (string) ($raw[0] ?? 'none');
+        }
+        return $raw ? (string) $raw : 'none';
+    }
+
+    /**
      * Helper to resolve Inventory record by product_id, ID, or slug.
      */
     private function resolveInventory(string $identifier, bool $lock = false): ?Inventory
@@ -67,6 +79,8 @@ class InventoryGrpcService implements InventoryServiceInterface
     public function CheckStock(ContextInterface $ctx, StockRequest $in): StockResponse
     {
         $productId = $in->getProductId();
+        $correlationId = $this->getCorrelationId($ctx);
+        Log::info('gRPC CheckStock', ['correlation_id' => $correlationId, 'product_id' => $productId]);
 
         $inventory = $this->resolveInventory($productId, false);
 
@@ -96,6 +110,8 @@ class InventoryGrpcService implements InventoryServiceInterface
         $productId = $in->getProductId();
         $qty = $in->getQuantity();
         $orderId = $in->getOrderId();
+        $correlationId = $this->getCorrelationId($ctx);
+        Log::info('gRPC ReserveStock', ['correlation_id' => $correlationId, 'product_id' => $productId, 'quantity' => $qty, 'order_id' => $orderId]);
 
         if ($qty <= 0) {
             return new ReserveResponse([
@@ -105,7 +121,7 @@ class InventoryGrpcService implements InventoryServiceInterface
             ]);
         }
 
-        return DB::transaction(function () use ($productId, $qty, $orderId) {
+        return DB::transaction(function () use ($productId, $qty, $orderId, $correlationId) {
             // lockForUpdate applies exclusive row-level lock (SELECT ... FOR UPDATE)
             $inventory = $this->resolveInventory($productId, true);
 
@@ -118,7 +134,7 @@ class InventoryGrpcService implements InventoryServiceInterface
             }
 
             // Find matching Product row with lock to update product table quantity as well
-            $product = Product::where('id', $inventory->product_id)
+            $product = Product::onWriteConnection()->where('id', $inventory->product_id)
                 ->orWhere('slug', $inventory->product_id)
                 ->lockForUpdate()
                 ->first();
@@ -154,7 +170,13 @@ class InventoryGrpcService implements InventoryServiceInterface
 
             $remaining = $inventory->quantity;
 
-            Log::info("gRPC: Deducted {$qty} units of product {$inventory->product_id} for order {$orderId}. Remaining: {$remaining}");
+            Log::info('gRPC ReserveStock deducted', [
+                'correlation_id' => $correlationId,
+                'product_id' => $inventory->product_id,
+                'quantity' => $qty,
+                'order_id' => $orderId,
+                'remaining' => $remaining,
+            ]);
 
             return new ReserveResponse([
                 'success' => true,
@@ -173,8 +195,9 @@ class InventoryGrpcService implements InventoryServiceInterface
         $productId = $in->getProductId();
         $qty = $in->getQuantity();
         $orderId = $in->getOrderId();
+        $correlationId = $this->getCorrelationId($ctx);
 
-        return DB::transaction(function () use ($productId, $qty, $orderId) {
+        return DB::transaction(function () use ($productId, $qty, $orderId, $correlationId) {
             $inventory = $this->resolveInventory($productId, true);
 
             if (!$inventory) {
@@ -184,7 +207,29 @@ class InventoryGrpcService implements InventoryServiceInterface
                 ]);
             }
 
-            $product = Product::where('id', $inventory->product_id)
+            // Idempotency guard: if an order_id was provided, only refund pending reservations once
+            if ($orderId !== '') {
+                $pending = Reservation::onWriteConnection()
+                    ->where('order_id', $orderId)
+                    ->where('product_id', $inventory->product_id)
+                    ->where('status', 'pending')
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$pending) {
+                    Log::info('gRPC ReleaseStock skipped (no pending reservation)', [
+                        'correlation_id' => $correlationId,
+                        'product_id' => $inventory->product_id,
+                        'order_id' => $orderId,
+                    ]);
+                    return new ReleaseResponse([
+                        'success' => true,
+                        'message' => "No pending reservation found for order {$orderId}",
+                    ]);
+                }
+            }
+
+            $product = Product::onWriteConnection()->where('id', $inventory->product_id)
                 ->orWhere('slug', $inventory->product_id)
                 ->lockForUpdate()
                 ->first();
@@ -201,12 +246,18 @@ class InventoryGrpcService implements InventoryServiceInterface
             }
 
             // 3. Update reservation status to released
-            Reservation::where('order_id', $orderId)
+            Reservation::onWriteConnection()
+                ->where('order_id', $orderId)
                 ->where('product_id', $inventory->product_id)
                 ->where('status', 'pending')
                 ->update(['status' => 'released']);
 
-            Log::info("gRPC: Refunded/Released {$qty} units of product {$inventory->product_id} for order {$orderId}. Returned to warehouse.");
+            Log::info('gRPC ReleaseStock refunded', [
+                'correlation_id' => $correlationId,
+                'product_id' => $inventory->product_id,
+                'quantity' => $qty,
+                'order_id' => $orderId,
+            ]);
 
             return new ReleaseResponse([
                 'success' => true,
@@ -221,6 +272,8 @@ class InventoryGrpcService implements InventoryServiceInterface
     public function GetProduct(ContextInterface $ctx, ProductRequest $in): ProductResponse
     {
         $productId = $in->getProductId();
+        $correlationId = $this->getCorrelationId($ctx);
+        Log::info('gRPC GetProduct', ['correlation_id' => $correlationId, 'product_id' => $productId]);
 
         $product = Product::onWriteConnection()->with('inventory')
             ->where('id', $productId)

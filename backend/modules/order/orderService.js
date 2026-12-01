@@ -3,6 +3,7 @@ const orderRepository = require('./orderRepository');
 const userRepository = require('../user/userRepository');
 const ApiError = require('../../utils/apiError');
 const cacheService = require('../../utils/cacheService');
+const logger = require('../../utils/logger');
 const { sendOrderConfirmationJob } = require('../../queues/emailQueue');
 const {
   getProduct,
@@ -157,13 +158,25 @@ class OrderService {
         orderStatus: 'pending',
       });
 
+      logger.info('Order created in MongoDB', {
+        order_id: order._id.toString(),
+        user_id: userId.toString(),
+        total_price: order.totalOrderPrice,
+        items_count: processedOrderItems.length,
+      });
+
       // 6. Cache Invalidation upon Order Creation (Stock deducted/reserved):
       // Purges both individual product caches and catalog list caches (Redis + ETag)
       for (const r of reservedItems) {
         cacheService.del(`product:${r.product}`).catch(() => {});
+        cacheService.del(`etag:product:${r.product}`).catch(() => {});
       }
       cacheService.delByPattern('products:list:*').catch(() => {});
-      console.log(`🧹 [OrderService] Cache & ETag invalidated for products [${reservedItems.map((r) => r.product).join(', ')}] on order creation #${order._id}`);
+      cacheService.delByPattern('etag:products:list:*').catch(() => {});
+      logger.info('OrderService invalidated product caches', {
+        order_id: order._id.toString(),
+        product_ids: reservedItems.map((r) => r.product),
+      });
 
       // 7. Real-time notification via Pusher / Soketi & Socket.io
       try {
@@ -181,8 +194,15 @@ class OrderService {
           message: `Your order #${order._id} has been created successfully`,
           order,
         });
+        logger.info('Soketi real-time order notifications triggered', {
+          order_id: order._id.toString(),
+          user_id: userId.toString(),
+        });
       } catch (pusherErr) {
-        console.warn('⚠️ [OrderService] Pusher trigger error:', pusherErr.message);
+        logger.warn('OrderService Soketi trigger error', {
+          order_id: order._id.toString(),
+          error: pusherErr.message,
+        });
       }
 
       // 8. Asynchronous Processing: Dispatch Order Confirmation Email to RabbitMQ
@@ -206,13 +226,20 @@ class OrderService {
             createdAt: order.createdAt,
           });
         } catch (jobErr) {
-          console.error('⚠️ [OrderService] Failed to dispatch RabbitMQ email job:', jobErr.message);
+          logger.error('OrderService failed to dispatch RabbitMQ email job', {
+            order_id: order._id.toString(),
+            error: jobErr.message,
+          });
         }
       })();
 
       return order;
     } catch (error) {
       if (reservedItems.length > 0) {
+        logger.warn('OrderService rolling back reserved stock after failure', {
+          planned_order_id: plannedOrderId.toString(),
+          error: error.message,
+        });
         await Promise.all(
           reservedItems.map((r) =>
             releaseStock(r.product, r.quantity, plannedOrderId.toString())
@@ -266,15 +293,21 @@ class OrderService {
         // Purges both individual product caches and catalog list caches (Redis + ETag)
         for (const item of currentOrder.orderItems) {
           cacheService.del(`product:${item.product}`).catch(() => {});
+          cacheService.del(`etag:product:${item.product}`).catch(() => {});
         }
         cacheService.delByPattern('products:list:*').catch(() => {});
-        console.log(`🧹 [OrderService] Cache & ETag invalidated for products on order #${orderId} (${orderStatus})`);
+        cacheService.delByPattern('etag:products:list:*').catch(() => {});
+        logger.info('OrderService restored stock and invalidated caches', {
+          order_id: orderId,
+          order_status: orderStatus,
+        });
       } catch (err) {
         throw new ApiError('Failed to return stock to warehouse: Inventory service unavailable', 503);
       }
     }
 
     const updatedOrder = await orderRepository.updateStatus(orderId, orderStatus);
+    logger.info('Order status updated', { order_id: orderId, order_status: orderStatus });
     const ownerId = currentOrder.user._id ? currentOrder.user._id.toString() : currentOrder.user.toString();
     const payload = {
       type: 'ORDER_STATUS_UPDATED',
@@ -294,7 +327,10 @@ class OrderService {
       // 3. Admin Room
       pusher.trigger('private-admin', 'ORDER_STATUS_UPDATED', payload);
     } catch (pusherErr) {
-      console.warn('⚠️ [OrderService] Pusher status trigger error:', pusherErr.message);
+      logger.warn('OrderService Soketi status trigger error', {
+        order_id: orderId,
+        error: pusherErr.message,
+      });
     }
 
     return updatedOrder;

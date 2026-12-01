@@ -9,9 +9,10 @@ const { connectRabbitMQ, TOPOLOGY } = require('../config/rabbitmq');
 const sendEmail = require('../utils/sendEmail');
 const orderRepository = require('../modules/order/orderRepository');
 const cacheService = require('../utils/cacheService');
+const logger = require('../utils/logger');
 
+const WORKER_ID = process.env.WORKER_ID || 'worker-1';
 const MAX_RETRIES = 3;
-const WORKER_ID = process.env.WORKER_ID || `worker-${process.pid}`;
 
 /**
  * Ensure MongoDB connection for fetching user/order details when needed
@@ -30,12 +31,12 @@ async function ensureDbConnected() {
  * - We do NOT cancel the order and we do NOT return the inventory stock (the purchase remains valid!).
  * - We send a real-time notification alert to the user notifying them that their email could not be reached.
  */
-async function notifyEmailDeliveryFailure(orderId, userEmail = '') {
+async function notifyEmailDeliveryFailure(orderId, userEmail = '', correlationId = 'none') {
   try {
     await ensureDbConnected();
     const order = await orderRepository.findById(orderId, false);
     if (!order) {
-      console.warn(`⚠️ [Notification] Order #${orderId} not found in database.`);
+      logger.warn('EmailWorker notification skipped: order not found', { correlation_id: correlationId, order_id: orderId });
       return;
     }
 
@@ -54,19 +55,26 @@ async function notifyEmailDeliveryFailure(orderId, userEmail = '') {
       message: userWarningMessage,
     };
 
-    // Push to Customer's order tracking page
-    pusher.trigger(`private-order-${order._id.toString()}`, 'EMAIL_DELIVERY_FAILED', payload);
-    pusher.trigger(`private-order-${order._id.toString()}`, 'ORDER_STATUS_UPDATED', payload);
+    await Promise.all([
+      pusher.trigger(`private-order-${order._id.toString()}`, 'EMAIL_DELIVERY_FAILED', payload),
+      pusher.trigger(`private-order-${order._id.toString()}`, 'ORDER_STATUS_UPDATED', payload),
+      pusher.trigger(`private-user-${ownerId}`, 'EMAIL_DELIVERY_FAILED', payload),
+      pusher.trigger('private-admin', 'EMAIL_DELIVERY_FAILED', payload),
+    ]);
 
-    // Push to Customer's personal user channel
-    pusher.trigger(`private-user-${ownerId}`, 'EMAIL_DELIVERY_FAILED', payload);
-
-    // Push to Admin dashboard for visibility
-    pusher.trigger('private-admin', 'EMAIL_DELIVERY_FAILED', payload);
-
-    console.log(`⚡ [EmailWorker] Live email delivery warning delivered to User #${ownerId} via Soketi`);
+    logger.info('EmailWorker live DLQ email failure warning delivered via Soketi', {
+      correlation_id: correlationId,
+      worker_id: WORKER_ID,
+      order_id: orderId,
+      user_id: ownerId,
+    });
   } catch (err) {
-    console.error(`❌ [EmailWorker] Failed to send email failure notification for Order #${orderId}:`, err.message);
+    logger.error('EmailWorker failed to send Soketi DLQ failure warning', {
+      correlation_id: correlationId,
+      worker_id: WORKER_ID,
+      order_id: orderId,
+      error: err.message,
+    });
   }
 }
 
@@ -148,9 +156,7 @@ function buildOrderEmailHtml(payload) {
  * Start the independent RabbitMQ consumer worker.
  */
 async function startEmailWorker() {
-  console.log('================================================================================');
-  console.log('   🚀 RABBITMQ ASYNCHRONOUS EMAIL WORKER STARTING...');
-  console.log('================================================================================');
+  logger.info('RabbitMQ asynchronous EmailWorker starting', { worker_id: WORKER_ID, queue: TOPOLOGY.QUEUE });
 
   try {
     const channel = await connectRabbitMQ();
@@ -158,9 +164,7 @@ async function startEmailWorker() {
     // Prefetch: Process 1 message at a time per worker for fair dispatch
     await channel.prefetch(1);
 
-    console.log(`👷 [EmailWorker] Listening on queue: "${TOPOLOGY.QUEUE}"`);
-    console.log(`🛡️ [EmailWorker] Dead Letter Queue active: "${TOPOLOGY.DLQ_QUEUE}" via "${TOPOLOGY.DLX_EXCHANGE}"`);
-    console.log('⏳ [EmailWorker] Waiting for messages. To exit press CTRL+C\n');
+    logger.info('EmailWorker listening for jobs', { worker_id: WORKER_ID, queue: TOPOLOGY.QUEUE, dlq: TOPOLOGY.DLQ_QUEUE });
 
     // Consume from order_email_queue with manual acknowledgment (noAck: false)
     channel.consume(
@@ -172,7 +176,7 @@ async function startEmailWorker() {
         try {
           payload = JSON.parse(msg.content.toString());
         } catch (parseErr) {
-          console.error('❌ [EmailWorker] Malformed JSON payload. Moving directly to DLQ:', parseErr.message);
+          logger.error('EmailWorker malformed JSON payload, moving to DLQ', { worker_id: WORKER_ID, error: parseErr.message });
           channel.nack(msg, false, false);
           return;
         }
@@ -180,25 +184,45 @@ async function startEmailWorker() {
         const headers = msg.properties.headers || {};
         const retryCount = headers['x-retry-count'] || 0;
         const { orderId, userEmail } = payload;
+        const correlationId = headers['x-correlation-id'] || payload.correlationId || 'none';
 
-        console.log(`\n📥 [EmailWorker:${WORKER_ID}] Received Job -> Order #${orderId} (Recipient: ${userEmail}, Attempt: ${retryCount + 1}/${MAX_RETRIES})`);
+        logger.info('EmailWorker received job', {
+          correlation_id: correlationId,
+          worker_id: WORKER_ID,
+          order_id: orderId,
+          attempt: retryCount + 1,
+          max_retries: MAX_RETRIES,
+        });
 
-        // SAGA IDEMPOTENCY CHECK: Ensure competing workers never process or send duplicate emails
-        const idempotencyKey = `email:sent:${orderId}`;
-        const alreadyDelivered = await cacheService.get(idempotencyKey);
-        if (alreadyDelivered) {
-          console.log(`🛡️ [EmailWorker:${WORKER_ID}] Order #${orderId} email was ALREADY delivered! Skipping duplicate delivery.`);
-          channel.ack(msg);
-          return;
+        // SAGA IDEMPOTENCY CHECK: Atomic distributed lock + Redis sent marker
+        // Prevents two competing workers from ever sending duplicate emails simultaneously
+        if (orderId) {
+          const idempotencyKey = `email:sent:${orderId}`;
+          const alreadyDelivered = await cacheService.get(idempotencyKey);
+          if (alreadyDelivered) {
+            logger.info('EmailWorker skipped duplicate order email (already delivered)', {
+              correlation_id: correlationId,
+              worker_id: WORKER_ID,
+              order_id: orderId,
+            });
+            channel.ack(msg);
+            return;
+          }
+
+          const lockAcquired = await cacheService.setIfNotExists(`email:lock:${orderId}`, WORKER_ID, 60);
+          if (!lockAcquired) {
+            logger.warn('EmailWorker skipped concurrent duplicate job (lock held by peer worker)', {
+              correlation_id: correlationId,
+              worker_id: WORKER_ID,
+              order_id: orderId,
+            });
+            channel.ack(msg);
+            return;
+          }
         }
 
         try {
-          // If the test account dlq/trigger-dlq is used, simulate external mail service failure to demonstrate DLQ
-          if (userEmail && (userEmail.includes('trigger-dlq') || userEmail.includes('fail-dlq'))) {
-            throw new Error('550 5.1.1 Recipient mailbox unavailable / simulated external SMTP rejection');
-          }
-
-          // 1. Send the real email via Nodemailer external SMTP service
+          // 1. Send the real email via Nodemailer external SMTP service (with real DNS MX verification)
           const htmlContent = buildOrderEmailHtml(payload);
           await sendEmail({
             email: userEmail,
@@ -207,17 +231,42 @@ async function startEmailWorker() {
           });
 
           // Mark order as delivered in Redis to guarantee exactly-once execution across competing workers
-          await cacheService.set(idempotencyKey, { deliveredAt: new Date().toISOString(), worker: WORKER_ID }, 86400);
+          if (orderId) {
+            await cacheService.set(
+              `email:sent:${orderId}`,
+              { deliveredAt: new Date().toISOString(), worker: WORKER_ID },
+              86400
+            );
+          }
 
           // 2. CRITICAL: Acknowledge (ACK) ONLY after successful email delivery!
           channel.ack(msg);
-          console.log(`✅ [EmailWorker:${WORKER_ID}] Email delivered & ACK sent for Order #${orderId}`);
+          logger.info('EmailWorker delivered email & sent ACK', {
+            correlation_id: correlationId,
+            worker_id: WORKER_ID,
+            order_id: orderId,
+          });
         } catch (err) {
-          console.error(`⚠️ [EmailWorker] Failed to send email for Order #${orderId}:`, err.message);
+          logger.error('EmailWorker failed to send email', {
+            correlation_id: correlationId,
+            worker_id: WORKER_ID,
+            order_id: orderId,
+            attempt: retryCount + 1,
+            error: err.message,
+          });
 
           if (retryCount + 1 < MAX_RETRIES) {
             // 3. Retry Strategy: Re-publish with incremented retry count
-            console.log(`🔄 [EmailWorker] Retrying job for Order #${orderId} (Scheduled attempt ${retryCount + 2}/${MAX_RETRIES})...`);
+            if (orderId) {
+              await cacheService.del(`email:lock:${orderId}`);
+            }
+            logger.info('EmailWorker scheduling retry', {
+              correlation_id: correlationId,
+              worker_id: WORKER_ID,
+              order_id: orderId,
+              next_attempt: retryCount + 2,
+              max_retries: MAX_RETRIES,
+            });
 
             channel.publish(
               TOPOLOGY.EXCHANGE,
@@ -230,6 +279,7 @@ async function startEmailWorker() {
                   ...headers,
                   'x-retry-count': retryCount + 1,
                   'x-last-error': err.message,
+                  'x-correlation-id': correlationId,
                 },
               }
             );
@@ -238,16 +288,21 @@ async function startEmailWorker() {
             channel.ack(msg);
           } else {
             // 4. Max Retries Exceeded -> Send to Dead Letter Queue (DLQ)
-            console.error(`💀 [EmailWorker] Max retries (${MAX_RETRIES}) exceeded for Order #${orderId}!`);
-            console.error(`📦 [EmailWorker] Moving message to Dead Letter Queue (DLQ: "${TOPOLOGY.DLQ_QUEUE}") via DLX!`);
+            logger.error('EmailWorker max retries exceeded, moving message to DLQ', {
+              correlation_id: correlationId,
+              worker_id: WORKER_ID,
+              order_id: orderId,
+              dlq_queue: TOPOLOGY.DLQ_QUEUE,
+              error: err.message,
+            });
 
             // By rejecting with requeue=false, RabbitMQ routes the message directly into the DLX!
             channel.nack(msg, false, false);
 
             // 5. Notify user of email issue (without cancelling order or rolling back stock)
             if (orderId && mongoose.Types.ObjectId.isValid(orderId)) {
-              notifyEmailDeliveryFailure(orderId, userEmail)
-                .catch((e) => console.error('Notification error:', e.message));
+              notifyEmailDeliveryFailure(orderId, userEmail, correlationId)
+                .catch((e) => logger.error('Notification error', { correlation_id: correlationId, error: e.message }));
             }
           }
         }

@@ -1,16 +1,15 @@
-const logger = require("../utils/logger");
+const logger = require('../utils/logger');
 
 module.exports = (err, req, res, next) => {
-  logger.error("Unhandled Error", {
-    meta: {
-      message: err.message,
-      stack: err.stack,
-      route: req.originalUrl,
-      userId: req.user?._id,
-      body: req.body,
-      params: req.params,
-      correlationId: req.correlationId
-    }
+  logger.error('Unhandled Error', {
+    correlation_id: req.correlationId,
+    message: err.message,
+    route: req.originalUrl,
+    method: req.method,
+    statusCode: err.statusCode || 500,
+    user_id: req.user?._id ? req.user._id.toString() : undefined,
+    body: req.body,
+    params: req.params,
   });
 
   next(err);

@@ -1,6 +1,8 @@
 const axios = require('axios');
 const cacheService = require('../../utils/cacheService');
 const grpcClient = require('../../utils/grpcInventoryClient');
+const correlationMiddleware = require('../../middlewares/correlationId');
+const logger = require('../../utils/logger');
 
 const LARAVEL_HTTP_URL = process.env.INVENTORY_HTTP_URL || 'http://inventory-service:8000/api';
 const DEFAULT_TTL_SECONDS = 60; // 60 seconds TTL
@@ -78,8 +80,10 @@ class ProductService {
     }
 
     // 2. Cache MISS / Redis disabled: Query Laravel Inventory Service HTTP endpoint
+    const correlationId = correlationMiddleware.getCorrelationId();
     const response = await axios.get(`${LARAVEL_HTTP_URL}/products?${queryString}`, {
       timeout: 5000,
+      headers: correlationId ? { 'X-Correlation-ID': correlationId } : {},
     });
 
     const data = response.data;
@@ -102,8 +106,10 @@ class ProductService {
   async invalidateProductCache(productId) {
     const key = `product:${productId}`;
     await cacheService.del(key);
+    await cacheService.del(`etag:${key}`);
     await cacheService.delByPattern('products:list:*');
-    console.log(`🧹 Cache invalidated for product ID: ${productId} and all product lists`);
+    await cacheService.delByPattern('etag:products:list:*');
+    logger.info('Cache & shared ETags invalidated for product', { product_id: productId });
   }
 }
 

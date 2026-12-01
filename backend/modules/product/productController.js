@@ -3,32 +3,10 @@ const asyncHandler = require('express-async-handler');
 const productService = require('./productService');
 const cacheService = require('../../utils/cacheService');
 
-// In-memory mapping of resource key -> current ETag for instant 304 validation
-const knownETags = new Map();
-
-// Event-driven decoupled cache invalidation for HTTP ETags
-cacheService.on('invalidated', (key) => {
-  if (knownETags.has(key)) {
-    knownETags.delete(key);
-    console.log(`🏷️ [ETag] In-memory ETag purged for: ${key}`);
-  }
-});
-
-cacheService.on('invalidatedPattern', (pattern) => {
-  if (pattern === 'products:list:*') {
-    for (const key of knownETags.keys()) {
-      if (key.startsWith('products:list:')) {
-        knownETags.delete(key);
-      }
-    }
-    console.log(`🏷️ [ETag] In-memory ETags purged for all catalog lists`);
-  }
-});
+const ETAG_TTL_SECONDS = 60;
 
 /**
  * Helper to generate MD5 ETag from response body.
- * @param {object|string} body
- * @returns {string}
  */
 const generateETag = (body) => {
   const content = typeof body === 'string' ? body : JSON.stringify(body);
@@ -36,7 +14,22 @@ const generateETag = (body) => {
 };
 
 /**
- * @desc   Get single product by ID (Upstash Redis + gRPC to Laravel + ETag)
+ * Read shared ETag from Redis so all 3 backend replicas share identical ETag state
+ * (fixes Slide 9 stateful in-memory ETag desync across horizontal replicas).
+ */
+const getSharedETag = async (resourceKey, bypassRedis) => {
+  if (bypassRedis || process.env.DISABLE_REDIS === 'true') return null;
+  const cached = await cacheService.get(`etag:${resourceKey}`);
+  return typeof cached === 'string' ? cached : null;
+};
+
+const setSharedETag = async (resourceKey, etag, bypassRedis) => {
+  if (bypassRedis || process.env.DISABLE_REDIS === 'true') return;
+  await cacheService.set(`etag:${resourceKey}`, etag, ETAG_TTL_SECONDS);
+};
+
+/**
+ * @desc   Get single product by ID (Redis + gRPC to Laravel + Shared ETag)
  * @route  GET /api/v1/products/:id
  * @access Public
  */
@@ -46,8 +39,9 @@ const getProduct = asyncHandler(async (req, res) => {
   const clientEtag = req.headers['if-none-match'];
   const bypassRedis = req.headers['x-bypass-redis'] === 'true' || req.query.no_cache === '1';
 
-  // Fast-path ETag 304 Check: If client sends current ETag and resource hasn't changed
-  if (clientEtag && knownETags.has(resourceKey) && knownETags.get(resourceKey) === clientEtag) {
+  // Fast-path ETag 304 check from SHARED Redis (unless cache bypass is requested)
+  const sharedEtag = await getSharedETag(resourceKey, bypassRedis);
+  if (clientEtag && sharedEtag && sharedEtag === clientEtag) {
     res.setHeader('ETag', clientEtag);
     res.setHeader('X-Cache', 'ETAG-304');
     return res.status(304).end();
@@ -62,11 +56,9 @@ const getProduct = asyncHandler(async (req, res) => {
     });
   }
 
-  // Generate and store ETag (reuse pre-calculated ETag on cache HIT)
-  let etag = knownETags.get(resourceKey);
-  if (!etag || !fromCache) {
-    etag = generateETag(data);
-    knownETags.set(resourceKey, etag);
+  let etag = fromCache && sharedEtag ? sharedEtag : generateETag(data);
+  if (!sharedEtag || !fromCache) {
+    await setSharedETag(resourceKey, etag, bypassRedis);
   }
 
   if (clientEtag && clientEtag === etag) {
@@ -87,7 +79,7 @@ const getProduct = asyncHandler(async (req, res) => {
 });
 
 /**
- * @desc   Get all products (Upstash Redis + Laravel HTTP + ETag)
+ * @desc   Get all products (Redis + Laravel HTTP + Shared ETag)
  * @route  GET /api/v1/products
  * @access Public
  */
@@ -97,8 +89,9 @@ const getProducts = asyncHandler(async (req, res) => {
   const clientEtag = req.headers['if-none-match'];
   const bypassRedis = req.headers['x-bypass-redis'] === 'true' || req.query.no_cache === '1';
 
-  // Fast-path ETag 304 Check
-  if (clientEtag && knownETags.has(resourceKey) && knownETags.get(resourceKey) === clientEtag) {
+  // Fast-path ETag 304 check from SHARED Redis (unless cache bypass is requested)
+  const sharedEtag = await getSharedETag(resourceKey, bypassRedis);
+  if (clientEtag && sharedEtag && sharedEtag === clientEtag) {
     res.setHeader('ETag', clientEtag);
     res.setHeader('X-Cache', 'ETAG-304');
     return res.status(304).end();
@@ -106,10 +99,9 @@ const getProducts = asyncHandler(async (req, res) => {
 
   const { data, fromCache } = await productService.getAllProducts(req.query, bypassRedis);
 
-  let etag = knownETags.get(resourceKey);
-  if (!etag || !fromCache) {
-    etag = generateETag(data);
-    knownETags.set(resourceKey, etag);
+  let etag = fromCache && sharedEtag ? sharedEtag : generateETag(data);
+  if (!sharedEtag || !fromCache) {
+    await setSharedETag(resourceKey, etag, bypassRedis);
   }
 
   if (clientEtag && clientEtag === etag) {
@@ -130,18 +122,17 @@ const getProducts = asyncHandler(async (req, res) => {
 });
 
 /**
- * @desc   Invalidate product cache manually (or upon updates)
+ * @desc   Invalidate product cache across all replicas via shared Redis
  * @route  POST /api/v1/products/:id/invalidate-cache
  * @access Admin/Internal
  */
 const invalidateCache = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  knownETags.delete(`product:${id}`);
   await productService.invalidateProductCache(id);
 
   res.status(200).json({
     status: 'success',
-    message: `Cache for product ${id} successfully invalidated from Upstash Redis and ETag cache.`,
+    message: `Cache for product ${id} successfully invalidated from shared Redis and ETag cache.`,
   });
 });
 

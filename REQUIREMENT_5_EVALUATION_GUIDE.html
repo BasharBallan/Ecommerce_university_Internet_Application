@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المتطلب الخامس | التوسع وتوزيع الأحمال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --blue-glow: rgba(37,99,235,0.15);
+  --teal: #0891b2;
+  --teal-glow: rgba(8,145,178,0.15);
+  --green: #059669;
+  --green-glow: rgba(5,150,105,0.12);
+  --amber: #d97706;
+  --amber-glow: rgba(217,119,6,0.12);
+  --red: #dc2626;
+  --red-glow: rgba(220,38,38,0.12);
+  --purple: #7c3aed;
+  --purple-glow: rgba(124,58,237,0.12);
+  --bg: #0a0f1e;
+  --bg-card: #0d1526;
+  --bg-card2: #111827;
+  --border: rgba(255,255,255,0.07);
+  --border-bright: rgba(255,255,255,0.14);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --code-bg: #060c18;
+  --radius: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── ANIMATED GRID BACKGROUND ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── HERO ─── */
+.hero {
+  position: relative;
+  padding: 70px 24px 60px;
+  text-align: center;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -120px; left: 50%;
+  transform: translateX(-50%);
+  width: 900px; height: 500px;
+  background: radial-gradient(ellipse at center, rgba(37,99,235,0.22) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(37,99,235,0.12);
+  border: 1px solid rgba(37,99,235,0.3);
+  color: #93c5fd;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 18px;
+  border-radius: 50px;
+  margin-bottom: 24px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.2;
+  background: linear-gradient(135deg, #ffffff 0%, #93c5fd 50%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px;
+}
+
+.hero-sub {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  max-width: 650px;
+  margin: 0 auto 36px;
+}
+
+.hero-badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-badge {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-bright);
+  padding: 7px 16px;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+/* ─── SLIDE MAP ─── */
+.slide-map {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto 60px;
+  padding: 0 24px;
+}
+
+.slide-map-title {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+.slides-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37,99,235,0.3) transparent;
+}
+
+.slide-pill {
+  flex-shrink: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  min-width: 110px;
+}
+
+.slide-pill:hover, .slide-pill.active {
+  border-color: rgba(37,99,235,0.5);
+  background: rgba(37,99,235,0.08);
+}
+
+.slide-pill .num {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.slide-pill .label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+/* ─── CONTAINER ─── */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── SECTION HEADERS ─── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 55px 0 28px;
+}
+
+.section-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.section-header h2 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.section-header p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.slide-ref {
+  margin-right: auto;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* ─── QUESTION CARDS ─── */
+.qcard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.qcard:hover {
+  border-color: var(--border-bright);
+  box-shadow: 0 0 40px rgba(37,99,235,0.08);
+}
+
+.qcard.blue { --accent: var(--blue); --glow: var(--blue-glow); }
+.qcard.teal { --accent: var(--teal); --glow: var(--teal-glow); }
+.qcard.green { --accent: var(--green); --glow: var(--green-glow); }
+.qcard.amber { --accent: var(--amber); --glow: var(--amber-glow); }
+.qcard.red { --accent: var(--red); --glow: var(--red-glow); }
+.qcard.purple { --accent: var(--purple); --glow: var(--purple-glow); }
+
+.qcard-header {
+  padding: 20px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.q-badge {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--glow);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.qcard-header h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.qtag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--glow);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.toggle-icon {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.qcard.open .toggle-icon { transform: rotate(180deg); }
+
+.qcard-body {
+  display: none;
+  padding: 0 24px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.qcard.open .qcard-body { display: block; }
+
+/* File path */
+.file-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 18px 0 14px;
+}
+
+.file-path span { color: #60a5fa; }
+
+/* Code block */
+.code-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  margin: 12px 0 20px;
+  position: relative;
+}
+
+.code-topbar {
+  background: #060c18;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.code-dots { display: flex; gap: 6px; }
+.code-dots span {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+}
+
+.code-topbar .filename {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  color: #475569;
+  direction: ltr;
+}
+
+.copy-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-dim);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+.copy-btn.copied { background: rgba(5,150,105,0.2); color: #34d399; border-color: rgba(5,150,105,0.3); }
+
+pre {
+  background: var(--code-bg);
+  padding: 20px;
+  overflow-x: auto;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  direction: ltr;
+  text-align: left;
+}
+
+/* Syntax highlight helpers */
+.kw { color: #818cf8; }
+.str { color: #86efac; }
+.cmt { color: #475569; font-style: italic; }
+.fn { color: #67e8f9; }
+.num { color: #fda4af; }
+.prop { color: #fcd34d; }
+
+/* Explanation */
+.exp-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 20px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exp-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step {
+  display: flex;
+  gap: 14px;
+  font-size: 0.93rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.step-dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--glow);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+code {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.85em;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 5px;
+  padding: 1px 6px;
+  color: #93c5fd;
+}
+
+/* Analogy */
+.analogy {
+  background: rgba(37,99,235,0.05);
+  border: 1px solid rgba(37,99,235,0.2);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 14px 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.analogy strong {
+  color: #93c5fd;
+  font-weight: 700;
+}
+
+.analogy-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #60a5fa;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Interview box */
+.interview-box {
+  background: rgba(5,150,105,0.07);
+  border: 1px solid rgba(5,150,105,0.25);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 16px;
+}
+
+.interview-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #34d399;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.interview-box p {
+  font-size: 0.93rem;
+  color: #6ee7b7;
+  line-height: 1.7;
+}
+
+/* ─── THEORY SECTION ─── */
+.theory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.tcard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: all 0.2s;
+}
+
+.tcard:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+}
+
+.tcard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tcard h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.tcard .tq {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #60a5fa;
+  margin-bottom: 8px;
+}
+
+.tcard p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.75;
+}
+
+.tcard .summary {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+/* ─── TOOLBAR ─── */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,15,30,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar-logo {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-logo span { color: #60a5fa; }
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.nav-tab.active {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+}
+
+.toolbar-right { display: flex; gap: 10px; }
+
+.btn {
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+
+.btn-ghost {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+
+.btn-primary {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 2px 10px rgba(37,99,235,0.3);
+}
+.btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
+
+/* ─── PROOF BOX ─── */
+.proof-box {
+  background: var(--bg-card2);
+  border: 1px solid var(--border-bright);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 24px 0;
+}
+
+.proof-box h4 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.proof-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.proof-stat {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.proof-stat .val {
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-family: 'Fira Code', monospace;
+  color: #60a5fa;
+  display: block;
+}
+
+.proof-stat .lbl {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-weight: 600;
+  margin-top: 4px;
+  display: block;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 40px 24px;
+  margin-top: 60px;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .toolbar { display: none !important; }
+  body::before { display: none !important; }
+  .qcard-body { display: block !important; }
+  .hero::before { display: none !important; }
+}
+
+@media (max-width: 700px) {
+  .proof-row { grid-template-columns: repeat(2, 1fr); }
+  .theory-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<nav class="toolbar">
+  <div class="toolbar-left">
+    <div class="toolbar-logo">المتطلب<span>الخامس</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('code', this)">💻 الأسئلة البرمجية</button>
+      <button class="nav-tab" onclick="showTab('theory', this)">🧠 المفاهيم النظرية</button>
+    </div>
+  </div>
+  <div class="toolbar-right">
+    <button class="btn btn-ghost" onclick="expandAll()">📖 فتح الكل</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ PDF</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-eyebrow">📌 جامعة دمشق · تطبيقات الإنترنت · 2026</div>
+  <h1>المتطلب الخامس<br>التوسع وتوزيع الأحمال</h1>
+  <p class="hero-sub">Scalability &amp; Load Distribution — الهدف: تشغيل النظام على أكثر من نسخة في نفس الوقت، دون أن يلاحظ المستخدم أي فرق.</p>
+  <div class="hero-badges">
+    <span class="hero-badge">⚖️ Nginx Least Connections</span>
+    <span class="hero-badge">🛡️ Failover &amp; Zero-Downtime</span>
+    <span class="hero-badge">👷 3 Competing Workers</span>
+    <span class="hero-badge">🔄 Idempotency via Redis</span>
+    <span class="hero-badge">📡 500 Real API Requests Proof</span>
+    <span class="hero-badge">🐳 Docker Horizontal Scaling</span>
+  </div>
+</header>
+
+<!-- SLIDE MAP -->
+<div class="slide-map">
+  <div class="slide-map-title">خريطة شرائح العرض (11 شريحة)</div>
+  <div class="slides-row">
+    <div class="slide-pill active"><div class="num">SLIDE 1</div><div class="label">عنوان</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 2</div><div class="label">أين نحن؟</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 3</div><div class="label">الهدف</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 4</div><div class="label">الأفقي vs الرأسي</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 5</div><div class="label">شكل النظام</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 6</div><div class="label">خوارزميات التوزيع</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 7</div><div class="label">3 عمّال</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 8</div><div class="label">الاستمرارية</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 9</div><div class="label">المشاكل الخفية</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 10</div><div class="label">متطلب الإثبات</div></div>
+    <div class="slide-pill"><div class="num">SLIDE 11</div><div class="label">أسئلة؟</div></div>
+  </div>
+</div>
+
+<!-- =================== CODE SECTION =================== -->
+<div id="codeSection" class="container">
+
+  <!-- TOPIC 1: Horizontal Scaling (Slides 3,4,5) -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(37,99,235,0.12);">📐</div>
+    <div>
+      <h2>التوسع الأفقي وبنية النظام</h2>
+      <p>Horizontal Scaling — شرائح 3, 4, 5</p>
+    </div>
+    <div class="slide-ref">SLIDES 3–5</div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="qcard blue open">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">1</div>
+      <h3>كيف قمنا بتشغيل 3 نسخ من التطبيق بالتوازي؟ أين هذا في الكود؟</h3>
+      <span class="qtag">Docker Compose</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>docker-compose.yml</span> — تعريف 3 replicas من الباك إند</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots">
+            <span style="background:#ff5f56"></span>
+            <span style="background:#ffbd2e"></span>
+            <span style="background:#27c93f"></span>
+          </div>
+          <span class="filename">docker-compose.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt"># ثلاث نسخ متطابقة من التطبيق تعمل في نفس الوقت</span>
+  tic-backend-1:
+    build: ./backend
+    <span class="prop">environment</span>:
+      - <span class="str">INSTANCE_ID=backend-1</span>  <span class="cmt"># معرّف الحاوية الأولى</span>
+
+  tic-backend-2:
+    build: ./backend
+    <span class="prop">environment</span>:
+      - <span class="str">INSTANCE_ID=backend-2</span>  <span class="cmt"># معرّف الحاوية الثانية</span>
+
+  tic-backend-3:
+    build: ./backend
+    <span class="prop">environment</span>:
+      - <span class="str">INSTANCE_ID=backend-3</span>  <span class="cmt"># معرّف الحاوية الثالثة</span></pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>كل <code>tic-backend-N</code> هو حاوية Docker مستقلة تشغّل نفس كود Node.js بالضبط، وهذا هو مبدأ التوسع الأفقي: نسخ متماثلة بدلاً من جهاز أقوى.</div></div>
+        <div class="step"><div class="step-dot">2</div><div>المتغير <code>INSTANCE_ID=backend-N</code> يُعطي كل حاوية هوية فريدة، تُستخدم لاحقاً لإثبات التوزيع أمام الدكتور عبر الهيدر <code>X-Served-By</code>.</div></div>
+      </div>
+      <div class="analogy">
+        <div class="analogy-label">🍔 تشبيه من الحياة</div>
+        بدلاً من شاحنة توصيل ضخمة واحدة قد تتعطل وتوقف كل الشغل — أنشأنا <strong>أسطول من 3 شاحنات صغيرة</strong>. إذا تعطلت إحداهن، الاثنتان الأخريان تكملان العمل بدون توقف.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="qcard teal">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">2</div>
+      <h3>كيف تعرف النسخة أيها هي وتُعلن عن نفسها لكل طلب؟ أين كود الهيدر؟</h3>
+      <span class="qtag">X-Served-By Header</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/app.js</span> — السطر 28–34</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/app.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="kw">const</span> os = <span class="fn">require</span>(<span class="str">'os'</span>);
+<span class="kw">const</span> INSTANCE_ID = process.env.INSTANCE_ID || os.<span class="fn">hostname</span>();
+
+app.<span class="fn">use</span>((<span class="prop">req</span>, <span class="prop">res</span>, <span class="prop">next</span>) => {
+  res.<span class="fn">setHeader</span>(<span class="str">'X-Served-By'</span>, INSTANCE_ID);       <span class="cmt">// backend-1 / backend-2 / backend-3</span>
+  res.<span class="fn">setHeader</span>(<span class="str">'X-Instance-Hostname'</span>, os.<span class="fn">hostname</span>()); <span class="cmt">// Container ID من Docker</span>
+  <span class="fn">next</span>();
+});</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><code>process.env.INSTANCE_ID</code>: نقرأ القيمة التي حددناها في docker-compose.yml لكل حاوية على حدة.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>res.setHeader('X-Served-By', ...)</code>: كل استجابة HTTP تخرج من السيرفر تحمل هذه الترويسة، مما يمكّن سكربت الاختبار من تتبع أي الحاويات خدمت كل طلب.</div></div>
+        <div class="step"><div class="step-dot">3</div><div>هذا يثبت للدكتور رؤية حية: Request رقم 1 → <strong>backend-1</strong> | Request رقم 2 → <strong>backend-3</strong> | Request رقم 3 → <strong>backend-2</strong>...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 2: Load Balancing (Slide 6) -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(217,119,6,0.12);">⚖️</div>
+    <div>
+      <h2>خوارزميات توزيع الأحمال</h2>
+      <p>اختارنا Least Connections — شريحة 6</p>
+    </div>
+    <div class="slide-ref">SLIDE 6</div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="qcard amber">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">3</div>
+      <h3>لماذا اخترنا Least Connections وليس Round Robin؟ وأين في ملف Nginx؟</h3>
+      <span class="qtag">least_conn</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>nginx/nginx.conf</span> — السطر 30–36</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">nginx/nginx.conf</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre>upstream backend_cluster {
+    <span class="prop">least_conn</span>;   <span class="cmt"># ✅ اخترناها: الطلب يذهب للنسخة الأقل اتصالاً مفتوحاً</span>
+    <span class="cmt"># الخوارزميات الأخرى المطروحة في الشريحة 6:</span>
+    <span class="cmt"># round_robin  — الدور (افتراضي)، يتجاهل الضغط الحالي</span>
+    <span class="cmt"># ip_hash      — نفس العميل دائماً لنفس النسخة (Sticky Session)</span>
+    server tic-backend-1:8000;
+    server tic-backend-2:8000;
+    server tic-backend-3:8000;
+    <span class="prop">keepalive</span> 32;  <span class="cmt"># 32 اتصال TCP جاهزة مسبقاً لتسريع الردود</span>
+}</pre>
+      </div>
+      <div class="exp-title">🔍 المقارنة بين الخوارزميات الثلاث (شريحة 6)</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">🔄</div><div><strong>Round Robin:</strong> طلب 1 لـ backend-1، طلب 2 لـ backend-2، طلب 3 لـ backend-3... بالدور. المشكلة: لا يهتم إذا كان backend-1 مشغولاً بـ 100 طلب ثقيل!</div></div>
+        <div class="step"><div class="step-dot">⚖️</div><div><strong>Least Connections (اخترناه):</strong> ينظر للحاوية التي لديها أقل اتصالات مفتوحة ويرسل إليها. مثالي لتطبيقنا لأن بعض الطلبات تستغرق وقتاً أطول (gRPC، DB).</div></div>
+        <div class="step"><div class="step-dot">📌</div><div><strong>IP Hash:</strong> عيبه الكبير! إذا توقفت حاوية، كل المستخدمين الذين كانت "حاوية" عليها سيفقدون جلساتهم فجأة. هذا السبب أن الشريحة 6 تقول "فكّروا: ما عيب أن يذهب العميل دائماً لنفس النسخة؟"</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"اخترنا <code>least_conn</code> لأن طلباتنا ليست متساوية في الجهد؛ فطلب جلب المنتجات من Redis يرجع في 2ms، بينما طلب إنشاء طلب شراء يمر بـ MongoDB وgRPC وقد يأخذ 200ms. <code>least_conn</code> تضمن عدم تراكم الطلبات على حاوية واحدة."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="qcard amber">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">4</div>
+      <h3>ما هي إعدادات الصحة (Health Check) وكيف يكتشف Nginx الحاوية الميتة؟</h3>
+      <span class="qtag">max_fails · fail_timeout</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>nginx/nginx.conf</span> — السطر 32–34</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">nginx/nginx.conf</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre>server tic-backend-1:8000 <span class="prop">max_fails</span>=<span class="num">1</span> <span class="prop">fail_timeout</span>=<span class="num">5</span>s;
+server tic-backend-2:8000 <span class="prop">max_fails</span>=<span class="num">1</span> <span class="prop">fail_timeout</span>=<span class="num">5</span>s;
+server tic-backend-3:8000 <span class="prop">max_fails</span>=<span class="num">1</span> <span class="prop">fail_timeout</span>=<span class="num">5</span>s;</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><code>max_fails=1</code>: أول فشل واحد في الاتصال يكفي لاعتبار الحاوية غير صالحة.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>fail_timeout=5s</code>: Nginx يتجنب الحاوية الميتة لمدة 5 ثوانٍ قبل أن يحاول إعادة توصيلها.</div></div>
+        <div class="step"><div class="step-dot">3</div><div>النتيجة: عند كتابة <code>docker stop tic-backend-2</code>، في أقل من ثانية يوقف Nginx إرسال الطلبات إليها وتستوعبها الحاويتان الأخريان تلقائياً.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 3: Failover (Slide 8) -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(220,38,38,0.12);">🛡️</div>
+    <div>
+      <h2>الاستمرارية وعدم الانقطاع</h2>
+      <p>Failover &amp; Zero-Downtime — شريحة 8</p>
+    </div>
+    <div class="slide-ref">SLIDE 8</div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="qcard red">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">5</div>
+      <h3>كيف يعيد Nginx توجيه الطلب لحاوية سليمة عند توقف إحداها تلقائياً بدون خطأ للمستخدم؟</h3>
+      <span class="qtag">proxy_next_upstream</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>nginx/nginx.conf</span> — السطر 68–75</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">nginx/nginx.conf</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt"># إذا فشل السيرفر: أعد المحاولة فوراً مع السيرفر التالي السليم</span>
+<span class="prop">proxy_next_upstream</span>  error timeout invalid_header
+                     http_500 http_502 http_503 http_504;
+<span class="prop">proxy_next_upstream_tries</span>   <span class="num">3</span>;    <span class="cmt"># حاول مع 3 سيرفرات كحد أقصى</span>
+<span class="prop">proxy_next_upstream_timeout</span> <span class="num">5</span>s;   <span class="cmt"># المهلة الكاملة للبحث عن سيرفر سليم</span>
+<span class="prop">proxy_connect_timeout</span>       <span class="num">2</span>s;   <span class="cmt"># لا تنتظر أكثر من 2 ثانية لفتح الاتصال</span></pre>
+      </div>
+      <div class="exp-title">🔍 تسلسل الأحداث عند توقف backend-2</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div>Nginx يحاول إرسال الطلب إلى <strong>backend-2</strong> فيجده لا يستجيب (connection refused).</div></div>
+        <div class="step"><div class="step-dot">2</div><div>بفضل <code>proxy_next_upstream error</code>، لا يرجع Nginx بخطأ 502 للمستخدم بل يتحرك فوراً للحاوية التالية.</div></div>
+        <div class="step"><div class="step-dot">3</div><div>يرسل الطلب إلى <strong>backend-1</strong> أو <strong>backend-3</strong> وترد في جزء من الثانية.</div></div>
+        <div class="step"><div class="step-dot">4</div><div>النتيجة المُثبَتة بالاختبار: 60 طلب خلال فترة الـ Outage → 60/60 ناجحة، 0 مسقطة ✅</div></div>
+      </div>
+
+      <div class="proof-box">
+        <h4>📊 النتيجة الفعلية من سكربت الاختبار (Failover Test)</h4>
+        <div class="proof-row">
+          <div class="proof-stat"><span class="val">60</span><span class="lbl">طلب أُرسل أثناء العطل</span></div>
+          <div class="proof-stat"><span class="val" style="color:#34d399">60/60</span><span class="lbl">نجاح تام (100%)</span></div>
+          <div class="proof-stat"><span class="val" style="color:#f87171">0</span><span class="lbl">طلب مسقط أو خطأ</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 4: Workers (Slide 7) -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(124,58,237,0.12);">👷</div>
+    <div>
+      <h2>ثلاثة عمّال على نفس الطابور</h2>
+      <p>Competing Consumers Pattern — شريحة 7</p>
+    </div>
+    <div class="slide-ref">SLIDE 7</div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="qcard purple">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">6</div>
+      <h3>الشريحة 7 تسأل: "كيف تتأكدون أن بريد التأكيد لا يصل مرتين؟" — أين الحل في الكود؟</h3>
+      <span class="qtag">Idempotency · Redis</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/workers/emailWorker.js</span> — السطر 186–205</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/workers/emailWorker.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// SAGA IDEMPOTENCY: مفتاح منع الازدواجية في Redis</span>
+<span class="kw">const</span> idempotencyKey = <span class="str">`email:sent:<span class="prop">${orderId}</span>`</span>;
+
+<span class="cmt">// هل أرسل أي عامل آخر هذا الإيميل من قبل؟</span>
+<span class="kw">const</span> alreadyDelivered = <span class="kw">await</span> cacheService.<span class="fn">get</span>(idempotencyKey);
+<span class="kw">if</span> (alreadyDelivered) {
+  console.<span class="fn">log</span>(<span class="str">`🛡️ Order #<span class="prop">${orderId}</span> ALREADY delivered! Skipping.`</span>);
+  channel.<span class="fn">ack</span>(msg);  <span class="cmt">// نقر باستلامها ونتجاهل فوراً</span>
+  <span class="kw">return</span>;
+}
+
+<span class="cmt">// بعد الإرسال الناجح: سجّل في Redis لمدة 24 ساعة</span>
+<span class="kw">await</span> cacheService.<span class="fn">set</span>(idempotencyKey, {
+  deliveredAt: <span class="kw">new</span> <span class="fn">Date</span>().<span class="fn">toISOString</span>(),
+  worker: WORKER_ID
+}, <span class="num">86400</span>);</pre>
+      </div>
+      <div class="exp-title">🔍 لماذا قد تصل الرسالة مرتين؟ وكيف منعنا ذلك</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">⚠️</div><div>السيناريو المخيف: عامل أرسل الإيميل بنجاح، ثم قبل أن يرسل <code>ACK</code> لـ RabbitMQ انقطع اتصاله. RabbitMQ يعتقد أن الرسالة لم تُعالج ويعيد تسليمها لعامل آخر!</div></div>
+        <div class="step"><div class="step-dot">✅</div><div>الحل: قبل أي عمل، يفحص كل عامل Redis: هل مفتاح <code>email:sent:orderId</code> موجود؟ إذا نعم — يعني عامل سابق أرسله — يتجاهل فوراً. المستخدم لن يتلقى إيميلاً مكرراً أبداً.</div></div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-label">🎯 إجابة المقابلة</div>
+        <p>"يستخدم كل عامل مفتاح لاتكرارية في Redis قبل إرسال أي بريد. المفتاح يُحفظ بعد الإرسال الناجح ويبقى 24 ساعة. أي عامل آخر يستلم نفس الرسالة يجد المفتاح موجوداً فيتجاهلها دون تكرار."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="qcard purple">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">7</div>
+      <h3>كيف يوزّع RabbitMQ الرسائل بعدالة بين العمال الثلاثة دون أن يحتكرها عامل واحد؟</h3>
+      <span class="qtag">prefetch(1) · Fair Dispatch</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>backend/workers/emailWorker.js</span> — السطر 158–159</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">backend/workers/emailWorker.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt">// Prefetch = 1: خذ رسالة واحدة فقط ولا تأخذ ثانية قبل أن تُنهيها</span>
+<span class="kw">await</span> channel.<span class="fn">prefetch</span>(<span class="num">1</span>);
+
+<span class="cmt">// noAck: false = إجبار المصادقة اليدوية — الرسالة لا تُحذف من الطابور</span>
+<span class="cmt">// حتى يرسل العامل channel.ack(msg) بعد الإرسال الناجح</span>
+channel.<span class="fn">consume</span>(TOPOLOGY.QUEUE, <span class="kw">async</span> (msg) => {
+  <span class="cmt">// ... معالجة الرسالة ...</span>
+  channel.<span class="fn">ack</span>(msg); <span class="cmt">// ✅ فقط بعد إرسال الإيميل بنجاح</span>
+}, { <span class="prop">noAck</span>: <span class="kw">false</span> });</pre>
+      </div>
+      <div class="exp-title">🔍 شرح التعليمات</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div><code>prefetch(1)</code>: تخبر RabbitMQ أن يرسل لهذا العامل رسالة واحدة فقط في كل مرة. لن يرسل له رسالة ثانية إلا بعد أن يرسل <code>ack</code> عن الأولى. هذا يمنع العامل البطيء من "احتكار" الطابور.</div></div>
+        <div class="step"><div class="step-dot">2</div><div><code>noAck: false</code>: يعني المصادقة اليدوية. الرسالة تبقى في الطابور حتى يُقرّ العامل بمعالجتها — هذا يضمن عدم ضياع الرسالة حتى لو مات العامل في منتصف معالجتها.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 5: Hidden Problems (Slide 9) -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(217,119,6,0.12);">🔍</div>
+    <div>
+      <h2>المشاكل الخفية وكيف أصلحناها</h2>
+      <p>Stateless Architecture — شريحة 9</p>
+    </div>
+    <div class="slide-ref">SLIDE 9</div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="qcard amber">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">8</div>
+      <h3>الشريحة 9 تقول "ما يعمل على نسخة واحدة قد يتعطل على ثلاث" — ما هي المشاكل التي واجهتموها؟</h3>
+      <span class="qtag">Stateless · Shared Storage</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="exp-title">🔍 المشاكل الثلاث الرئيسية وحلولها</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">🗂️</div>
+          <div>
+            <strong>مشكلة الملفات المحلية (Local Files):</strong> إذا رفع مستخدم صورة وخدمه backend-1 وحفظها على قرصه المحلي — ثم أرسل طلب قراءة الصورة ليخدمه backend-2، فلن يجدها! <br><strong>الحل:</strong> استخدمنا <code>shared volume</code> في Docker يُشارك نفس مجلد <code>/app/uploads</code> بين جميع الحاويات.
+          </div>
+        </div>
+        <div class="step"><div class="step-dot">🔑</div>
+          <div>
+            <strong>مشكلة الجلسات (Sessions):</strong> إذا حفظت الجلسة في ذاكرة backend-1 ثم وجّه Nginx الطلب التالي لـ backend-2 — سيطلب منك تسجيل الدخول مجدداً! <br><strong>الحل:</strong> JWT Tokens تُحفظ في المتصفح ولا تعتمد على ذاكرة السيرفر، وكذلك Redis مشترك بين جميع الحاويات.
+          </div>
+        </div>
+        <div class="step"><div class="step-dot">🔄</div>
+          <div>
+            <strong>مشكلة كاش الذاكرة (In-Memory Cache):</strong> إذا حذفت منتجاً في backend-1 وأبطل كاشه المحلي — سيستمر backend-2 في تقديم البيانات القديمة! <br><strong>الحل:</strong> Redis كمركز كاش مشترك بين جميع الحاويات.
+          </div>
+        </div>
+      </div>
+      <div class="analogy">
+        <div class="analogy-label">💡 المبدأ الأساسي</div>
+        يجب أن تكون كل نسخة <strong>Stateless</strong> — أي لا تحتفظ بأي بيانات محلية خاصة بها. كل ما يحتاجه الطلب يجب أن يكون في مكان مشترك (Redis، MongoDB، Shared Volume).
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 6: Proof (Slide 10) -->
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(5,150,105,0.12);">📊</div>
+    <div>
+      <h2>الإثبات العملي: 500 طلب حقيقي</h2>
+      <p>Automated Proof Script — شريحة 10</p>
+    </div>
+    <div class="slide-ref">SLIDE 10</div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="qcard green">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">9</div>
+      <h3>الشريحة 10 تطلب 500 طلب تتوزع على النسخ — كيف نشغّل هذا الاختبار أمام الدكتور؟</h3>
+      <span class="qtag">Benchmark Script</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>benchmarks/run_load_distribution.js</span> — سكربت الاختبار الحقيقي</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">Terminal / PowerShell</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="cmt"># ✅ الطريقة 1: تشغيل بـ Node.js (يعمل في أي Terminal)</span>
+node benchmarks/run_load_distribution.js
+
+<span class="cmt"># للتشغيل بعدد أقل (أسرع أثناء المقابلة):</span>
+node benchmarks/run_load_distribution.js 100
+
+<span class="cmt"># ✅ الطريقة 2: تشغيل بـ PowerShell</span>
+powershell -ExecutionPolicy Bypass -File .\benchmarks\run_load_distribution_proof.ps1</pre>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">النتيجة المتوقعة (الحالة الطبيعية)</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="str">   ⚖️ Traffic Distribution Breakdown Across Replicas:</span>
+      • [backend-1] served: 167 requests (33.4%) [ACTIVE]
+      • [backend-2] served: 167 requests (33.4%) [ACTIVE]
+      • [backend-3] served: 166 requests (33.2%) [ACTIVE]
+
+   Successful (200 OK)    : 500 (100% Success Rate)
+   Failed / Dropped       : 0
+   Throughput             : ~90-100 requests/second</pre>
+      </div>
+
+      <div class="proof-box">
+        <h4>🎬 سيناريو Failover أمام الدكتور — نافذتان جنباً إلى جنب</h4>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+          <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:14px;">
+            <div style="font-size:0.78rem; font-weight:800; color:#60a5fa; margin-bottom:8px;">نافذة 1 — اختبار</div>
+            <pre style="font-size:0.78rem; padding:0; background:none; color:var(--text-muted);">node benchmarks/run_load_distribution.js</pre>
+          </div>
+          <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:14px;">
+            <div style="font-size:0.78rem; font-weight:800; color:#f87171; margin-bottom:8px;">نافذة 2 — Docker</div>
+            <pre style="font-size:0.78rem; padding:0; background:none; color:var(--text-muted);">docker stop tic-backend-2
+<span style="color:var(--text-dim)"># شغّل الاختبار مجدداً</span>
+docker start tic-backend-2</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="qcard green">
+    <div class="qcard-header" onclick="toggleCard(this)">
+      <div class="q-badge">10</div>
+      <h3>كيف يثبت السكربت التوزيع؟ ما هو الكود الذي يقرأ الهيدر ويُحصي الحاويات؟</h3>
+      <span class="qtag">X-Served-By · http.get</span>
+      <div class="toggle-icon">▼</div>
+    </div>
+    <div class="qcard-body">
+      <div class="file-path">📁 <span>benchmarks/run_load_distribution.js</span> — منطق تتبع التوزيع</div>
+      <div class="code-wrap">
+        <div class="code-topbar">
+          <div class="code-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+          <span class="filename">benchmarks/run_load_distribution.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        </div>
+        <pre><span class="kw">const</span> req = http.<span class="fn">get</span>(<span class="str">'http://localhost:8000/api/v1/products?limit=5'</span>, (res) => {
+  <span class="kw">if</span> (res.statusCode === <span class="num">200</span>) {
+    successCount++;
+
+    <span class="cmt">// قراءة الهيدر الذي يُعلن عن الحاوية الخادمة</span>
+    <span class="kw">const</span> servedBy = res.headers[<span class="str">'x-served-by'</span>] || <span class="str">'unknown'</span>;
+
+    <span class="cmt">// تسجيل الحاوية في العداد</span>
+    counts[servedBy]++;
+  }
+});
+
+<span class="cmt">// عرض النتائج: 33.3% لكل حاوية عند الحالة الطبيعية</span>
+[<span class="str">'backend-1'</span>, <span class="str">'backend-2'</span>, <span class="str">'backend-3'</span>].<span class="fn">forEach</span>((node) => {
+  <span class="kw">const</span> pct = ((counts[node] / successCount) * <span class="num">100</span>).<span class="fn">toFixed</span>(<span class="num">1</span>);
+  <span class="cmt">// [backend-1] served: 167 requests (33.4%) [ACTIVE]</span>
+});</pre>
+      </div>
+      <div class="exp-title">🔍 لماذا نختبر على /api/v1/products وليس /health؟</div>
+      <div class="steps">
+        <div class="step"><div class="step-dot">✅</div><div>مسار <code>/api/v1/products</code> هو API حقيقي: يفحص Redis Cache، يستعلم MongoDB، يتحقق من gRPC Inventory — مما يثبت أن التوزيع يعمل على حمل حقيقي وليس اختباراً صورياً.</div></div>
+        <div class="step"><div class="step-dot">📡</div><div>الاستجابة تعود بـ JSON فيه 5 منتجات حقيقية من قاعدة البيانات، مما يثبت أن كل نسخة متصلة بنفس قاعدة البيانات المشتركة (Shared State).</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end codeSection -->
+
+<!-- =================== THEORY SECTION =================== -->
+<div id="theorySection" class="container" style="display:none;">
+
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(37,99,235,0.12);">🧠</div>
+    <div>
+      <h2>المفاهيم النظرية مشروحة ببساطة</h2>
+      <p>لغير المبرمجين — تشبيهات واقعية من الحياة اليومية</p>
+    </div>
+  </div>
+
+  <div class="theory-grid">
+
+    <div class="tcard">
+      <div class="tcard-header">
+        <h3>📐 ما هو التوسع الأفقي والرأسي؟ (شريحة 4)</h3>
+        <span class="qtag blue" style="background:rgba(37,99,235,0.1);color:#60a5fa;border-color:rgba(37,99,235,0.2);">SLIDE 4</span>
+      </div>
+      <div class="tq">❓ السؤال: لماذا نشغّل 3 نسخ بدلاً من جهاز أقوى؟</div>
+      <p>تخيل شركة توصيل بضائع:
+        <br>• <strong style="color:var(--text)">التوسع الرأسي:</strong> تشتري شاحنة أضخم ومحرك أقوى. غالي جداً، وإذا تعطلت الشاحنة توقف كل شيء!
+        <br>• <strong style="color:var(--text)">التوسع الأفقي:</strong> تشتري أسطول من 3 شاحنات صغيرة. أرخص، وإذا تعطلت إحداهن الاثنتان تكملان العمل.
+      </p>
+      <p class="summary">✅ اخترنا التوسع الأفقي: 3 نسخ من التطبيق تعمل في نفس الوقت وتتشارك نفس قواعد البيانات.</p>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-header">
+        <h3>⚖️ ما هو موزّع الحمل (Load Balancer)؟ (شريحة 5, 6)</h3>
+        <span class="qtag" style="background:rgba(217,119,6,0.1);color:#fbbf24;border-color:rgba(217,119,6,0.2);">SLIDES 5–6</span>
+      </div>
+      <div class="tq">❓ السؤال: لماذا لا يتصل المستخدم مباشرة بالسيرفر؟</div>
+      <p>تخيل بنكاً يدخله 500 عميل في نفس الوقت. <strong style="color:var(--text)">موزّع الحمل (Nginx)</strong> هو "موظف الاستقبال الذكي" عند الباب، ينظر لمن يخدم عميلاً واحداً وأرسل له الزبون الجديد — بدلاً من توجيه الجميع لشباك واحد حتى ينهار.
+      </p>
+      <p class="summary">✅ Nginx على المنفذ 8000 يستقبل كل الطلبات ويوزّعها على backend-1, 2, 3.</p>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-header">
+        <h3>🔄 لماذا Least Connections وليس Round Robin؟ (شريحة 6)</h3>
+        <span class="qtag" style="background:rgba(217,119,6,0.1);color:#fbbf24;border-color:rgba(217,119,6,0.2);">SLIDE 6</span>
+      </div>
+      <div class="tq">❓ السؤال: كيف اخترنا الخوارزمية وبررنا اختيارنا؟</div>
+      <p>تخيل 3 كاشيرات في السوبرماركت:
+        <br>• <strong style="color:var(--text)">Round Robin:</strong> تُرسل زبوناً للكاشير 1، ثم للكاشير 2 بالدور — حتى لو الكاشير 1 عنده زبون معه عربة بـ 100 غرض!
+        <br>• <strong style="color:var(--text)">Least Connections:</strong> تنظر لأقصر طابور وترسل الزبون هناك. ذكاء حقيقي.
+      </p>
+      <p class="summary">✅ اخترنا Least Connections لأن بعض طلباتنا ثقيلة (gRPC, DB) وبعضها خفيفة (Redis Cache).</p>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-header">
+        <h3>🛡️ ما معنى Zero-Downtime والاستمرارية؟ (شريحة 8)</h3>
+        <span class="qtag" style="background:rgba(220,38,38,0.1);color:#f87171;border-color:rgba(220,38,38,0.2);">SLIDE 8</span>
+      </div>
+      <div class="tq">❓ السؤال: "يستمر النظام عند إيقاف إحداها" — كيف؟</div>
+      <p>مثل محطة بنزين بـ 3 مضخات. إذا تعطلت مضخة واحدة، المحطة لا تُغلق — السيارات تذهب للمضختين الأخريين بانتظام عادي. الزبون لن يلاحظ أي فرق في الخدمة.</p>
+      <p class="summary">✅ أثبتنا: 60 طلب خلال فترة توقف backend-2 → 60/60 نجاح، 0 أخطاء.</p>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-header">
+        <h3>👷 كيف يعمل 3 عمّال على نفس الطابور؟ (شريحة 7)</h3>
+        <span class="qtag" style="background:rgba(124,58,237,0.1);color:#a78bfa;border-color:rgba(124,58,237,0.2);">SLIDE 7</span>
+      </div>
+      <div class="tq">❓ السؤال: "كيف يُضمن أن الرسالة تُعالج مرة واحدة فقط؟"</div>
+      <p>مثل 3 عمال في مطبخ واحد يأخذون الطلبات من شاشة POS مشتركة. كل عامل يأخذ طلباً، يشطبه من الشاشة، ولا يمكن لعامل آخر أخذ نفس الطلب. استخدمنا <strong style="color:var(--text)">Redis Idempotency Key</strong> كـ "الشطب الرقمي".</p>
+      <p class="summary">✅ 3 حاويات email-worker تستهلك نفس الطابور بعدالة — كل رسالة لعامل واحد فقط.</p>
+    </div>
+
+    <div class="tcard">
+      <div class="tcard-header">
+        <h3>🔍 ما هي "المشاكل الخفية" وكيف أصلحناها؟ (شريحة 9)</h3>
+        <span class="qtag" style="background:rgba(217,119,6,0.1);color:#fbbf24;border-color:rgba(217,119,6,0.2);">SLIDE 9</span>
+      </div>
+      <div class="tq">❓ السؤال: "ابحثوا عن كل ما يُحفظ محلياً داخل النسخة"</div>
+      <p>مشكلة المتجر الكبير: إذا أضاف مدير صنف جديداً في فرع 1، هل يظهر في فرع 2 وفرع 3 فوراً؟
+        <br>الحل: كل شيء يُحفظ في <strong style="color:var(--text)">مخزن مركزي مشترك</strong> (Redis + MongoDB + Shared Volume).
+      </p>
+      <p class="summary">✅ كل نسخة Stateless تماماً — لا بيانات محلية، كل شيء مشترك.</p>
+    </div>
+
+  </div>
+
+</div><!-- end theorySection -->
+
+<footer>
+  <p>المتطلب الخامس · التوسع وتوزيع الأحمال · Scalability &amp; Load Distribution</p>
+  <p style="margin-top:6px;">مشروع تطبيقات الإنترنت · كلية هندسة تكنولوجيا المعلومات والاتصالات · جامعة دمشق © 2026</p>
+</footer>
+
+<script>
+function toggleCard(header) {
+  const card = header.closest('.qcard');
+  card.classList.toggle('open');
+}
+
+function showTab(tab, btn) {
+  const tabs = document.querySelectorAll('.nav-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.getElementById('codeSection').style.display = tab === 'code' ? '' : 'none';
+  document.getElementById('theorySection').style.display = tab === 'theory' ? '' : 'none';
+}
+
+function expandAll() {
+  document.querySelectorAll('.qcard').forEach(c => c.classList.add('open'));
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = '✔ تم';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'نسخ';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// Open first card in each topic by default
+document.querySelectorAll('.qcard').forEach((c, i) => {
+  if (i < 3) c.classList.add('open');
+});
+</script>
+</body>
+</html>

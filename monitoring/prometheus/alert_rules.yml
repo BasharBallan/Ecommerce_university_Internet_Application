@@ -1,0 +1,34 @@
+groups:
+  - name: ecommerce_observability_alerts
+    rules:
+      - alert: BackendInstanceDown
+        expr: up{job="ecommerce-backend"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend replica {{ $labels.instance }} is DOWN"
+          description: "Instance {{ $labels.instance }} failed Prometheus health scrape for more than 10 seconds."
+
+      - alert: HighHttpErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status_code=~"5.."}[1m]))
+            /
+            clamp_min(sum(rate(http_requests_total[1m])), 0.001)
+          ) > 0.05
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP 5xx Error Rate (> 5%)"
+          description: "Server-side 5xx error rate exceeded 5% over the last 1 minute."
+
+      - alert: RabbitMQQueueBacklog
+        expr: sum(rabbitmq_queue_messages_ready{queue="order_email_queue"}) > 20
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "RabbitMQ queue backlog growing"
+          description: "More than 20 messages are waiting in order_email_queue for over 30 seconds."
