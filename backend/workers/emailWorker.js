@@ -62,14 +62,16 @@ async function notifyEmailDeliveryFailure(orderId, userEmail = '', correlationId
       pusher.trigger('private-admin', 'EMAIL_DELIVERY_FAILED', payload),
     ]);
 
-    logger.info('EmailWorker live DLQ email failure warning delivered via Soketi', {
+    logger.logOrderTrace('info', 'EmailWorker live DLQ email failure warning delivered via Soketi', {
+      step: 'SOKETI_DLQ_WARNING_DELIVERED',
       correlation_id: correlationId,
       worker_id: WORKER_ID,
       order_id: orderId,
       user_id: ownerId,
     });
   } catch (err) {
-    logger.error('EmailWorker failed to send Soketi DLQ failure warning', {
+    logger.logOrderTrace('error', 'EmailWorker failed to send Soketi DLQ failure warning', {
+      step: 'SOKETI_DLQ_WARNING_ERROR',
       correlation_id: correlationId,
       worker_id: WORKER_ID,
       order_id: orderId,
@@ -186,7 +188,8 @@ async function startEmailWorker() {
         const { orderId, userEmail } = payload;
         const correlationId = headers['x-correlation-id'] || payload.correlationId || 'none';
 
-        logger.info('EmailWorker received job', {
+        logger.logOrderTrace('info', 'EmailWorker received job', {
+          step: 'WORKER_JOB_RECEIVED',
           correlation_id: correlationId,
           worker_id: WORKER_ID,
           order_id: orderId,
@@ -200,7 +203,8 @@ async function startEmailWorker() {
           const idempotencyKey = `email:sent:${orderId}`;
           const alreadyDelivered = await cacheService.get(idempotencyKey);
           if (alreadyDelivered) {
-            logger.info('EmailWorker skipped duplicate order email (already delivered)', {
+            logger.logOrderTrace('info', 'EmailWorker skipped duplicate order email (already delivered)', {
+              step: 'WORKER_IDEMPOTENCY_SKIPPED',
               correlation_id: correlationId,
               worker_id: WORKER_ID,
               order_id: orderId,
@@ -211,7 +215,8 @@ async function startEmailWorker() {
 
           const lockAcquired = await cacheService.setIfNotExists(`email:lock:${orderId}`, WORKER_ID, 60);
           if (!lockAcquired) {
-            logger.warn('EmailWorker skipped concurrent duplicate job (lock held by peer worker)', {
+            logger.logOrderTrace('warn', 'EmailWorker skipped concurrent duplicate job (lock held by peer worker)', {
+              step: 'WORKER_LOCK_SKIPPED',
               correlation_id: correlationId,
               worker_id: WORKER_ID,
               order_id: orderId,
@@ -228,6 +233,8 @@ async function startEmailWorker() {
             email: userEmail,
             subject: `Order Confirmation #${orderId} - Damascus University Ecommerce`,
             html: htmlContent,
+            correlationId,
+            orderId,
           });
 
           // Mark order as delivered in Redis to guarantee exactly-once execution across competing workers
@@ -241,13 +248,15 @@ async function startEmailWorker() {
 
           // 2. CRITICAL: Acknowledge (ACK) ONLY after successful email delivery!
           channel.ack(msg);
-          logger.info('EmailWorker delivered email & sent ACK', {
+          logger.logOrderTrace('info', 'EmailWorker delivered email & sent ACK', {
+            step: 'WORKER_EMAIL_DELIVERED_ACK',
             correlation_id: correlationId,
             worker_id: WORKER_ID,
             order_id: orderId,
           });
         } catch (err) {
-          logger.error('EmailWorker failed to send email', {
+          logger.logOrderTrace('error', 'EmailWorker failed to send email', {
+            step: 'WORKER_EMAIL_FAILED',
             correlation_id: correlationId,
             worker_id: WORKER_ID,
             order_id: orderId,
@@ -260,7 +269,8 @@ async function startEmailWorker() {
             if (orderId) {
               await cacheService.del(`email:lock:${orderId}`);
             }
-            logger.info('EmailWorker scheduling retry', {
+            logger.logOrderTrace('info', 'EmailWorker scheduling retry', {
+              step: 'WORKER_RETRY_SCHEDULED',
               correlation_id: correlationId,
               worker_id: WORKER_ID,
               order_id: orderId,
@@ -288,7 +298,8 @@ async function startEmailWorker() {
             channel.ack(msg);
           } else {
             // 4. Max Retries Exceeded -> Send to Dead Letter Queue (DLQ)
-            logger.error('EmailWorker max retries exceeded, moving message to DLQ', {
+            logger.logOrderTrace('error', 'EmailWorker max retries exceeded, moving message to DLQ', {
+              step: 'WORKER_MOVED_TO_DLQ',
               correlation_id: correlationId,
               worker_id: WORKER_ID,
               order_id: orderId,

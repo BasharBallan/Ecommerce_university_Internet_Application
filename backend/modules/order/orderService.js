@@ -4,6 +4,7 @@ const userRepository = require('../user/userRepository');
 const ApiError = require('../../utils/apiError');
 const cacheService = require('../../utils/cacheService');
 const logger = require('../../utils/logger');
+const correlationMiddleware = require('../../middlewares/correlationId');
 const { sendOrderConfirmationJob } = require('../../queues/emailQueue');
 const {
   getProduct,
@@ -57,9 +58,17 @@ class OrderService {
    * Create new order with gRPC stock verification & pessimistic reservation
    */
   async createOrder(userId, orderItems) {
+    correlationMiddleware.markOrderFlow();
+
     if (!orderItems || !Array.isArray(orderItems) || orderItems.length === 0) {
       throw new ApiError('Order items cannot be empty and must be an array', 400);
     }
+
+    logger.logOrderTrace('info', 'Order creation flow started', {
+      step: 'ORDER_FLOW_STARTED',
+      user_id: userId.toString(),
+      items_requested: orderItems.length,
+    });
 
     // 1. Fetch & Validate every product via gRPC from Laravel MySQL
     const processedOrderItems = await Promise.all(
@@ -158,7 +167,8 @@ class OrderService {
         orderStatus: 'pending',
       });
 
-      logger.info('Order created in MongoDB', {
+      logger.logOrderTrace('info', 'Order created in MongoDB', {
+        step: 'ORDER_SAVED_MONGODB',
         order_id: order._id.toString(),
         user_id: userId.toString(),
         total_price: order.totalOrderPrice,
@@ -173,7 +183,8 @@ class OrderService {
       }
       cacheService.delByPattern('products:list:*').catch(() => {});
       cacheService.delByPattern('etag:products:list:*').catch(() => {});
-      logger.info('OrderService invalidated product caches', {
+      logger.logOrderTrace('info', 'OrderService invalidated product caches', {
+        step: 'CACHE_AND_ETAG_INVALIDATED',
         order_id: order._id.toString(),
         product_ids: reservedItems.map((r) => r.product),
       });
@@ -194,12 +205,14 @@ class OrderService {
           message: `Your order #${order._id} has been created successfully`,
           order,
         });
-        logger.info('Soketi real-time order notifications triggered', {
+        logger.logOrderTrace('info', 'Soketi real-time order notifications triggered', {
+          step: 'SOKETI_REALTIME_BROADCAST',
           order_id: order._id.toString(),
           user_id: userId.toString(),
         });
       } catch (pusherErr) {
-        logger.warn('OrderService Soketi trigger error', {
+        logger.logOrderTrace('warn', 'OrderService Soketi trigger error', {
+          step: 'SOKETI_BROADCAST_WARN',
           order_id: order._id.toString(),
           error: pusherErr.message,
         });
@@ -226,7 +239,8 @@ class OrderService {
             createdAt: order.createdAt,
           });
         } catch (jobErr) {
-          logger.error('OrderService failed to dispatch RabbitMQ email job', {
+          logger.logOrderTrace('error', 'OrderService failed to dispatch RabbitMQ email job', {
+            step: 'RABBITMQ_DISPATCH_ERROR',
             order_id: order._id.toString(),
             error: jobErr.message,
           });
@@ -236,7 +250,8 @@ class OrderService {
       return order;
     } catch (error) {
       if (reservedItems.length > 0) {
-        logger.warn('OrderService rolling back reserved stock after failure', {
+        logger.logOrderTrace('warn', 'OrderService rolling back reserved stock after failure', {
+          step: 'ORDER_ROLLBACK_STARTED',
           planned_order_id: plannedOrderId.toString(),
           error: error.message,
         });
@@ -254,6 +269,7 @@ class OrderService {
    * Update order status with automatic warehouse stock refund if cancelled
    */
   async updateOrderStatus(orderId, orderStatus, user) {
+    correlationMiddleware.markOrderFlow();
     const validStatuses = ['pending', 'ready', 'cancelled', 'rejected'];
     if (!validStatuses.includes(orderStatus)) {
       throw new ApiError(
@@ -297,7 +313,8 @@ class OrderService {
         }
         cacheService.delByPattern('products:list:*').catch(() => {});
         cacheService.delByPattern('etag:products:list:*').catch(() => {});
-        logger.info('OrderService restored stock and invalidated caches', {
+        logger.logOrderTrace('info', 'OrderService restored stock and invalidated caches', {
+          step: 'ORDER_CANCELLED_STOCK_RESTORED',
           order_id: orderId,
           order_status: orderStatus,
         });
@@ -307,7 +324,11 @@ class OrderService {
     }
 
     const updatedOrder = await orderRepository.updateStatus(orderId, orderStatus);
-    logger.info('Order status updated', { order_id: orderId, order_status: orderStatus });
+    logger.logOrderTrace('info', 'Order status updated', {
+      step: 'ORDER_STATUS_UPDATED',
+      order_id: orderId,
+      order_status: orderStatus,
+    });
     const ownerId = currentOrder.user._id ? currentOrder.user._id.toString() : currentOrder.user.toString();
     const payload = {
       type: 'ORDER_STATUS_UPDATED',

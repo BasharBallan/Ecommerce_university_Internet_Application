@@ -28,7 +28,15 @@ async function verifyEmailDeliverability(email) {
 
 const sendEmail = async (options) => {
   const domain = typeof options.email === 'string' && options.email.includes('@') ? options.email.split('@')[1] : 'unknown';
-  logger.info('Email dispatch started', { recipient_domain: domain, subject: options.subject });
+  const traceMeta = {
+    ...(options.correlationId ? { correlation_id: options.correlationId } : {}),
+    ...(options.orderId ? { order_id: options.orderId } : {}),
+    recipient_domain: domain,
+    subject: options.subject,
+  };
+  const emitLog = (level, msg, meta) =>
+    options.correlationId ? logger.logOrderTrace(level, msg, meta) : logger.log(level, msg, meta);
+  emitLog('info', 'Email dispatch started', { step: 'EMAIL_DISPATCH_STARTED', ...traceMeta });
 
   try {
     await verifyEmailDeliverability(options.email);
@@ -56,16 +64,18 @@ const sendEmail = async (options) => {
       throw new Error(`550 5.1.1 Recipient rejected by SMTP server: ${info.rejected.join(', ')}`);
     }
 
-    logger.info('Email delivered via SMTP', {
-      recipient_domain: domain,
+    emitLog('info', 'Email delivered via SMTP', {
+      step: 'EMAIL_DELIVERED_SMTP',
+      ...traceMeta,
       message_id: info.messageId,
       response: info.response,
     });
 
     return info;
   } catch (err) {
-    logger.error('Email delivery failed', {
-      recipient_domain: domain,
+    emitLog('error', 'Email delivery failed', {
+      step: 'EMAIL_DELIVERY_ERROR',
+      ...traceMeta,
       error: err.message,
     });
     throw err;

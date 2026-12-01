@@ -1,4 +1,5 @@
 const logger = require('../utils/logger');
+const correlationMiddleware = require('./correlationId');
 
 module.exports = (req, res, next) => {
   // Skip Prometheus scrape calls so application logs remain clean
@@ -12,7 +13,7 @@ module.exports = (req, res, next) => {
     const durationMs = Date.now() - start;
     const level = res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info';
 
-    logger.log(level, 'HTTP Request', {
+    const payload = {
       correlation_id: req.correlationId,
       method: req.method,
       url: req.originalUrl,
@@ -20,7 +21,13 @@ module.exports = (req, res, next) => {
       duration_ms: durationMs,
       user_id: req.user?._id ? req.user._id.toString() : undefined,
       ip: req.ip,
-    });
+    };
+
+    if (correlationMiddleware.isOrderFlow() || (req.originalUrl && req.originalUrl.startsWith('/api/v1/orders'))) {
+      logger.logOrderTrace(level, 'HTTP Request (Order Flow)', payload);
+    } else {
+      logger.log(level, 'HTTP Request', payload);
+    }
   });
 
   next();

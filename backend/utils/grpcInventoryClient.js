@@ -55,9 +55,14 @@ const callGrpc = (methodName, requestPayload, timeoutMs = 5000) => {
       { deadline: getDeadline(timeoutMs) },
       (err, response) => {
         const duration_ms = Date.now() - start;
+        const isOrder = correlationMiddleware.isOrderFlow() || Boolean(requestPayload.order_id);
+        const emitLog = (level, message, meta) =>
+          isOrder ? logger.logOrderTrace(level, message, meta) : logger.log(level, message, meta);
+
         if (err) {
-          logger.error(`gRPC ${methodName} failed`, {
+          emitLog('error', `gRPC ${methodName} failed`, {
             correlation_id: correlationId,
+            step: 'GRPC_INVENTORY_ERROR',
             grpc_method: methodName,
             duration_ms,
             error: err.message,
@@ -65,8 +70,9 @@ const callGrpc = (methodName, requestPayload, timeoutMs = 5000) => {
           return reject(err);
         }
 
-        logger.info(`gRPC ${methodName} completed`, {
+        emitLog('info', `gRPC ${methodName} completed`, {
           correlation_id: correlationId,
+          step: `GRPC_${methodName.toUpperCase()}`,
           grpc_method: methodName,
           product_id: requestPayload.product_id,
           order_id: requestPayload.order_id || undefined,

@@ -82,7 +82,7 @@ class ProductService {
     // 2. Cache MISS / Redis disabled: Query Laravel Inventory Service HTTP endpoint
     const correlationId = correlationMiddleware.getCorrelationId();
     const response = await axios.get(`${LARAVEL_HTTP_URL}/products?${queryString}`, {
-      timeout: 5000,
+      timeout: 12000,
       headers: correlationId ? { 'X-Correlation-ID': correlationId } : {},
     });
 

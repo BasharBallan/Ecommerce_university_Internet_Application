@@ -33,7 +33,8 @@ async function sendOrderConfirmationJob(payload) {
       }
     );
 
-    logger.info('RabbitMQ order confirmation job dispatched', {
+    logger.logOrderTrace('info', 'RabbitMQ order confirmation job dispatched', {
+      step: 'RABBITMQ_JOB_DISPATCHED',
       correlation_id: correlationId,
       order_id: payload.orderId,
       queue: TOPOLOGY.QUEUE,
@@ -41,7 +42,8 @@ async function sendOrderConfirmationJob(payload) {
 
     return published;
   } catch (err) {
-    logger.error('RabbitMQ failed to dispatch email job', {
+    logger.logOrderTrace('error', 'RabbitMQ failed to dispatch email job', {
+      step: 'RABBITMQ_DISPATCH_FAILED',
       correlation_id: correlationId,
       order_id: payload?.orderId,
       error: err.message,

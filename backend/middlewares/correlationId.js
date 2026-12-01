@@ -15,7 +15,7 @@ function correlationMiddleware(req, res, next) {
   req.correlationId = correlationId;
   res.setHeader('X-Correlation-ID', correlationId);
 
-  correlationStorage.run({ correlationId }, () => {
+  correlationStorage.run({ correlationId, isOrderFlow: false }, () => {
     next();
   });
 }
@@ -27,6 +27,20 @@ function correlationMiddleware(req, res, next) {
 correlationMiddleware.getCorrelationId = () => {
   const store = correlationStorage.getStore();
   return store ? store.correlationId : undefined;
+};
+
+/**
+ * Mark the current async request context as an Order lifecycle flow so downstream
+ * gRPC / cache / queue logs are also routed into the dedicated order trace files.
+ */
+correlationMiddleware.markOrderFlow = () => {
+  const store = correlationStorage.getStore();
+  if (store) store.isOrderFlow = true;
+};
+
+correlationMiddleware.isOrderFlow = () => {
+  const store = correlationStorage.getStore();
+  return Boolean(store && store.isOrderFlow);
 };
 
 module.exports = correlationMiddleware;

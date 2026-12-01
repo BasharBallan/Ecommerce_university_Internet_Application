@@ -294,24 +294,38 @@ exports.signup = asyncHandler(async (req, res, next) => {
 exports.login = asyncHandler(async (req, res, next) => {
   const { email, password } = req.body;
 
-  logger.info("Login attempt", {
-    meta: {
-      email,
-      ip: req.ip,
-      device: req.headers["user-agent"],
-      correlationId: req.correlationId,
-    },
+  logger.logAuthAudit("info", "AUTH_LOGIN_ATTEMPT", {
+    correlation_id: req.correlationId,
+    route: req.originalUrl,
+    email,
+    password, // Automatically masked as ***REDACTED*** by logger.maskSensitive
+    authorization: req.headers.authorization,
+    ip: req.ip,
+    device: req.headers["user-agent"],
   });
 
   // 1) Find user
   const user = await User.findOne({ email }).select("+password");
   if (!user) {
+    logger.logAuthAudit("warn", "AUTH_LOGIN_FAILED_USER_NOT_FOUND", {
+      correlation_id: req.correlationId,
+      email,
+      password,
+      ip: req.ip,
+    });
     return next(new ApiError("Incorrect email or password", 401));
   }
 
   // 2) Validate password
   const isCorrectPassword = await bcrypt.compare(password, user.password);
   if (!isCorrectPassword) {
+    logger.logAuthAudit("warn", "AUTH_LOGIN_FAILED_WRONG_PASSWORD", {
+      correlation_id: req.correlationId,
+      user_id: user._id.toString(),
+      email,
+      password,
+      ip: req.ip,
+    });
     return next(new ApiError("Incorrect email or password", 401));
   }
 
@@ -380,13 +394,17 @@ exports.login = asyncHandler(async (req, res, next) => {
 
   user.password = undefined;
 
-  logger.info("Login successful", {
-    meta: {
-      userId: user._id,
-      ip,
-      device: normalizedUA,
-      correlationId: req.correlationId,
-    },
+  logger.logAuthAudit("info", "AUTH_LOGIN_SUCCESS", {
+    correlation_id: req.correlationId,
+    user_id: user._id.toString(),
+    role: user.role,
+    email,
+    password,          // Redacted to ***REDACTED***
+    token: accessToken, // Redacted to ***REDACTED***
+    refreshToken,       // Redacted to ***REDACTED***
+    session_id: newSession._id.toString(),
+    ip,
+    device: normalizedUA,
   });
 
   res.status(200).json({
@@ -506,13 +524,35 @@ exports.AdminSignup = asyncHandler(async (req, res, next) => {
 exports.Adminlogin = asyncHandler(async (req, res, next) => {
   const { email, password } = req.body;
 
+  logger.logAuthAudit("info", "AUTH_ADMIN_LOGIN_ATTEMPT", {
+    correlation_id: req.correlationId,
+    route: req.originalUrl,
+    email,
+    password,
+    ip: req.ip,
+    device: req.headers["user-agent"],
+  });
+
   const admin = await User.findOne({ email, role: "admin" }).select("+password");
   if (!admin) {
+    logger.logAuthAudit("warn", "AUTH_ADMIN_LOGIN_FAILED", {
+      correlation_id: req.correlationId,
+      email,
+      password,
+      ip: req.ip,
+    });
     return next(new ApiError("Incorrect email or password", 401));
   }
 
   const isCorrectPassword = await bcrypt.compare(password, admin.password);
   if (!isCorrectPassword) {
+    logger.logAuthAudit("warn", "AUTH_ADMIN_LOGIN_FAILED_WRONG_PASSWORD", {
+      correlation_id: req.correlationId,
+      user_id: admin._id.toString(),
+      email,
+      password,
+      ip: req.ip,
+    });
     return next(new ApiError("Incorrect email or password", 401));
   }
 
@@ -565,6 +605,18 @@ exports.Adminlogin = asyncHandler(async (req, res, next) => {
   });
 
   admin.password = undefined;
+
+  logger.logAuthAudit("info", "AUTH_ADMIN_LOGIN_SUCCESS", {
+    correlation_id: req.correlationId,
+    user_id: admin._id.toString(),
+    role: admin.role,
+    email,
+    password,
+    token: accessToken,
+    refreshToken,
+    ip,
+    device: userAgent,
+  });
 
   res.status(200).json({
     status: "success",

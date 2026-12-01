@@ -62,7 +62,7 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'formatter' => Monolog\Formatter\JsonFormatter::class,
+            'formatter' => App\Logging\PrettyJsonFormatter::class,
             'replace_placeholders' => true,
         ],
 
@@ -71,6 +71,7 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => env('LOG_DAILY_DAYS', 14),
+            'formatter' => App\Logging\PrettyJsonFormatter::class,
             'replace_placeholders' => true,
         ],
 
